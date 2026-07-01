@@ -1,0 +1,151 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  LightPath SDA — global styles.
+  Frosted-glass / soft-UI treatment on the documented navy/gold/cream brand,
+  performance-tuned for low-end Android / 3G (Technical Architecture §14):
+  backdrop-blur is OPT-IN via @supports with an opaque fallback, so devices
+  that can't blur cheaply still get a clean, solid surface.
+*/
+
+:root {
+  --brand-navy: #1b2a4a;
+  --brand-gold: #c9a84c;
+  --brand-cream: #f8f4ed;
+  --brand-slate: #4a5568;
+  --brand-muted: #8a94a6;
+
+  /* Glass surface: opaque-ish fallback by default. */
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+}
+
+/* Only the browsers that support cheap GPU blur get the translucent version. */
+@supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+  :root {
+    --glass-bg: rgba(248, 244, 237, 0.55);
+    --glass-bg-strong: rgba(248, 244, 237, 0.7);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    color: var(--brand-slate);
+    font-feature-settings: "cv11", "ss01";
+    min-height: 100dvh;
+    /* Calm, serene gradient in brand tones — airy like the references,
+       but cream/gold/sage rather than a music-app green/blue. */
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(201, 168, 76, 0.16), transparent 55%),
+      radial-gradient(120% 90% at 0% 100%, rgba(13, 148, 136, 0.1), transparent 50%),
+      linear-gradient(160deg, #fcf9f3 0%, #f4efe4 45%, #eef2ec 100%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-lora), Georgia, serif;
+    color: var(--brand-navy);
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgba(201, 168, 76, 0.28);
+  }
+}
+
+@layer components {
+  /* Frosted card. Blur applied only where supported (see @supports above). */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px -8px rgba(27, 42, 74, 0.18);
+  }
+  @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+    .glass {
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      backdrop-filter: blur(14px) saturate(135%);
+    }
+    .glass-strong {
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      backdrop-filter: blur(22px) saturate(140%);
+    }
+  }
+
+  .glass-strong {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 20px 50px -12px rgba(27, 42, 74, 0.28);
+  }
+
+  /* Soft-UI control: tactile, rounded, with a gentle inner highlight. */
+  .btn-soft {
+    background: linear-gradient(180deg, #ffffff 0%, #f1ece1 100%);
+    box-shadow:
+      0 6px 16px -6px rgba(27, 42, 74, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-soft:active {
+    transform: translateY(1px);
+    box-shadow: inset 2px 2px 6px rgba(27, 42, 74, 0.16);
+  }
+
+  /* Primary action — gold lamp accent. */
+  .btn-gold {
+    background: linear-gradient(180deg, #d8ba63 0%, #c9a84c 100%);
+    color: var(--brand-navy);
+    box-shadow: 0 10px 24px -8px rgba(201, 168, 76, 0.6);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-gold:active {
+    transform: translateY(1px);
+  }
+
+  .text-muted {
+    color: var(--brand-muted);
+  }
+}
+
+/* Print / Save-as-PDF: strip the app chrome, keep only the content.
+   The browser's "Save as PDF" then produces a clean lesson/sermon handout —
+   a zero-dependency export for low-end devices. (Server-side WeasyPrint is the
+   documented production upgrade — Technical Architecture §2.6.) */
+@media print {
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .glass,
+  .glass-strong {
+    box-shadow: none !important;
+    border: 1px solid #e5e0d5 !important;
+    background: #fff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

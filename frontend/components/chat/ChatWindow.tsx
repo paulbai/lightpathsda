@@ -1,0 +1,121 @@
+"use client";
+// components/chat/ChatWindow.tsx — assembles the chat experience.
+//
+// Owns the message list and the live SSE stream (useStream). Each completed
+// assistant turn carries its Chain of Evidence; a flagged/suppressed answer is
+// shown with the safe "outside our sources" treatment.
+import { useEffect, useRef, useState } from "react";
+
+import { MessageBubble } from "@/components/chat/MessageBubble";
+import { QueryInput } from "@/components/chat/QueryInput";
+import { StreamingText } from "@/components/chat/StreamingText";
+import { Icon } from "@/components/ui/Icon";
+import { useDevice } from "@/components/providers/DeviceProvider";
+import { useStream } from "@/lib/hooks/useStream";
+import type { ChatMessage } from "@/types/domain";
+
+const SUGGESTIONS = [
+  "Why do Adventists worship on Saturday?",
+  "What is the Investigative Judgment?",
+  "Who was Ellen G. White?",
+  "What does the Bible say happens when we die?",
+];
+
+export function ChatWindow() {
+  const { displayName } = useDevice();
+  const stream = useStream();
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [pending, setPending] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  function send(query: string) {
+    setMessages((m) => [...m, { role: "user", content: query }]);
+    setPending(true);
+    void stream.start(query, { sessionId: stream.sessionId, mode: "qa" });
+  }
+
+  // Finalize the assistant turn when the stream settles.
+  useEffect(() => {
+    if (!pending) return;
+    if (stream.status === "done") {
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: stream.text,
+          citations: stream.citations,
+          is_flagged: !!stream.flagged,
+        },
+      ]);
+      setPending(false);
+      stream.reset();
+    } else if (stream.status === "error") {
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: "Something went wrong on our end. Please try again.",
+          is_flagged: true,
+        },
+      ]);
+      setPending(false);
+      stream.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stream.status, pending]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, stream.text]);
+
+  const showLive = pending && stream.status === "streaming";
+  const empty = messages.length === 0 && !pending;
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto pb-4">
+        {empty && (
+          <div className="mx-auto mt-6 max-w-md text-center">
+            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gold/15 text-brand-gold shadow-soft">
+              <Icon name="lamp" size={28} />
+            </span>
+            <h2 className="font-display text-xl text-brand-navy">
+              Good day, {displayName}.
+            </h2>
+            <p className="mt-1 text-sm text-brand-slate">
+              Ask anything — every answer is grounded in our sources, with its
+              citations shown.
+            </p>
+            <div className="mt-5 grid gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => send(s)}
+                  className="glass rounded-2xl px-4 py-3 text-left text-sm text-brand-slate transition hover:text-brand-navy"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {messages.map((m, i) => (
+          <MessageBubble key={i} message={m} />
+        ))}
+
+        {showLive && (
+          <div className="flex justify-start animate-fade-up">
+            <div className="glass max-w-[90%] rounded-3xl rounded-bl-lg px-4 py-3 text-[15px] leading-relaxed text-brand-slate">
+              <StreamingText text={stream.text} streaming />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="pt-2">
+        <QueryInput onSend={send} disabled={pending} />
+      </div>
+    </div>
+  );
+}

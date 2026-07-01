@@ -1,0 +1,44 @@
+"""
+app/main.py — FastAPI application entrypoint (Technical Architecture §6.1).
+
+No auth middleware. CORS allows the configured origins with credentials
+disabled (no cookies). device_id is extracted from the X-Device-ID header by
+the get_device_id dependency on the routes that need it.
+"""
+
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+
+from app.api.v1.router import api_router
+from app.config import settings
+from app.rate_limit import limiter
+
+app = FastAPI(title="LightPath SDA API", version="1.1.0")
+
+# Rate limiting (slowapi) — limits declared per-route; see app/rate_limit.py.
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
+
+# In LOCAL_MODE allow any localhost origin (dev runs on whatever port is free).
+# In production, the explicit ALLOWED_ORIGINS allowlist is enforced.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"] if settings.LOCAL_MODE else settings.ALLOWED_ORIGINS,
+    allow_credentials=False,  # No cookies
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router, prefix="/api/v1")
+
+
+@app.get("/health", tags=["meta"])
+def health() -> dict:
+    """Lightweight liveness probe (no device_id, no DB call)."""
+    return {"status": "ok", "service": "lightpath-sda", "version": "1.1.0"}

@@ -1,0 +1,11 @@
+# Minimal deps to run the backend in LOCAL_MODE (no external services).
+# Everything else in requirements.txt (openai, pinecone, llama-index, anthropic,
+# supabase, sentence-transformers/torch, weasyprint, ...) is lazy-imported and
+# NOT needed when LOCAL_MODE=true. Use the full requirements.txt for production.
+
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+pydantic==2.*
+pydantic-settings==2.*
+python-dotenv==1.*
+slowapi==0.1.*
