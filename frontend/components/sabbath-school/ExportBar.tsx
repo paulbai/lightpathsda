@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import type { LessonPackage } from "@/types/domain";
 
-const STORE_KEY = "lp_saved_lessons";
+const DEFAULT_STORE_KEY = "lp_saved_lessons";
 const MAX_SAVED = 20; // PRD §5.4.3
 
 function toPlainText(pkg: LessonPackage): string {
@@ -17,7 +17,13 @@ function toPlainText(pkg: LessonPackage): string {
   return `# ${head}\n${body}${cites}`;
 }
 
-export function ExportBar({ pkg }: { pkg: LessonPackage }) {
+export function ExportBar({
+  pkg,
+  storeKey = DEFAULT_STORE_KEY,
+}: {
+  pkg: LessonPackage;
+  storeKey?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -33,10 +39,10 @@ export function ExportBar({ pkg }: { pkg: LessonPackage }) {
 
   function save() {
     try {
-      const raw = localStorage.getItem(STORE_KEY);
+      const raw = localStorage.getItem(storeKey);
       const list: LessonPackage[] = raw ? JSON.parse(raw) : [];
       list.unshift(pkg);
-      localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, MAX_SAVED)));
+      localStorage.setItem(storeKey, JSON.stringify(list.slice(0, MAX_SAVED)));
       setSaved(true);
       setTimeout(() => setSaved(false), 1800);
     } catch {

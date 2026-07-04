@@ -1,19 +1,41 @@
 """
 app/api/v1/sermon.py — Sermon Builder.
 
-  POST /sermon/generate   device-scoped — generate a sermon framework (TODO)
+  POST /sermon/generate   device-scoped, rate limit 10/day (§15.2)
 
-TODO (Phase 2 — Verticals):
-  POST /generate (Depends(get_device_id), rate limit 10/day per §15.2):
-    body: { primary_scripture, theme?, audience, length } ->
-    app.services.features.sermon.generate(...) which calls the RAG pipeline in
-    mode "sermon" (SERMON_PROMPT, sources ["bible","egw","fundamentals"]) and
-    returns the framework (PRD §5.5.3). Optionally persist to saved_outputs
-    (output_type='sermon').
+NOTE: no `from __future__ import annotations` here — it breaks FastAPI body
+introspection under the slowapi decorator (see the chat.py regression).
 """
 
-from __future__ import annotations
+from fastapi import APIRouter, Depends, Request
 
-from fastapi import APIRouter
+from app.dependencies import get_device_id
+from app.models.request import SermonRequest
+from app.models.response import APIResponse, LessonPackage, LessonSection
+from app.rate_limit import limiter
+from app.services.features import sermon
+from app.services.rag import guardrails, pipeline
 
 router = APIRouter(prefix="/sermon", tags=["sermon"])
+
+
+@router.post("/generate", response_model=APIResponse)
+@limiter.limit("10/day")
+def generate(
+    request: Request,
+    body: SermonRequest,
+    device_id: str = Depends(get_device_id),
+) -> APIResponse:
+    try:
+        package = sermon.generate_sermon(
+            body.primary_scripture, body.theme, body.audience, body.length
+        )
+    except pipeline.NoCorpusResultsError:
+        package = LessonPackage(
+            title=f"Sermon: {body.primary_scripture}",
+            theme=body.theme,
+            sections=[LessonSection(heading="Not found", content=guardrails.NOT_FOUND_MESSAGE)],
+            citations=[],
+            flagged=True,
+        )
+    return APIResponse(success=True, data=package)

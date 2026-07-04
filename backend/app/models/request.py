@@ -7,7 +7,7 @@ validated X-Device-ID header via the get_device_id dependency.
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -40,6 +40,17 @@ class SabbathSchoolRequest(BaseModel):
 
     lesson_title: str = Field(min_length=2, max_length=200)
     quarterly_theme: Optional[str] = Field(default=None, max_length=200)
+
+
+class SermonRequest(BaseModel):
+    """POST /sermon/generate (PRD §5.5.2)."""
+
+    primary_scripture: str = Field(min_length=2, max_length=200)
+    theme: Optional[str] = Field(default=None, max_length=200)
+    audience: Literal[
+        "general", "youth", "children", "new_members", "prayer_meeting"
+    ] = "general"
+    length: Literal["short", "standard", "extended"] = "standard"
 
 
 class ReminderRequest(BaseModel):

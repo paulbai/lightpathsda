@@ -1,9 +1,9 @@
 "use client";
 // components/chat/ChatWindow.tsx — assembles the chat experience.
 //
-// Owns the message list and the live SSE stream (useStream). Each completed
-// assistant turn carries its Chain of Evidence; a flagged/suppressed answer is
-// shown with the safe "outside our sources" treatment.
+// Owns the message list and the live SSE stream (useStream). The active
+// session id is kept in localStorage so a reload restores the conversation
+// from GET /chat/history (PRD §5.1.4 — context persists within a session).
 import { useEffect, useRef, useState } from "react";
 
 import { MessageBubble } from "@/components/chat/MessageBubble";
@@ -11,8 +11,11 @@ import { QueryInput } from "@/components/chat/QueryInput";
 import { StreamingText } from "@/components/chat/StreamingText";
 import { Icon } from "@/components/ui/Icon";
 import { useDevice } from "@/components/providers/DeviceProvider";
+import { getHistory } from "@/lib/api/chat";
 import { useStream } from "@/lib/hooks/useStream";
 import type { ChatMessage } from "@/types/domain";
+
+const SESSION_KEY = "lp_last_session";
 
 const SUGGESTIONS = [
   "Why do Adventists worship on Saturday?",
@@ -25,13 +28,42 @@ export function ChatWindow() {
   const { displayName } = useDevice();
   const stream = useStream();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Restore the last conversation on mount (empty result = fresh start).
+  useEffect(() => {
+    const sid = localStorage.getItem(SESSION_KEY);
+    if (!sid) return;
+    setSessionId(sid);
+    getHistory(sid)
+      .then((rows) => {
+        if (rows.length) setMessages(rows);
+      })
+      .catch(() => {
+        /* server restarted / unreachable — start fresh */
+      });
+  }, []);
+
+  // Persist the session id the backend assigns.
+  useEffect(() => {
+    if (stream.sessionId) {
+      setSessionId(stream.sessionId);
+      localStorage.setItem(SESSION_KEY, stream.sessionId);
+    }
+  }, [stream.sessionId]);
 
   function send(query: string) {
     setMessages((m) => [...m, { role: "user", content: query }]);
     setPending(true);
-    void stream.start(query, { sessionId: stream.sessionId, mode: "qa" });
+    void stream.start(query, { sessionId, mode: "qa" });
+  }
+
+  function newConversation() {
+    localStorage.removeItem(SESSION_KEY);
+    setSessionId(null);
+    setMessages([]);
   }
 
   // Finalize the assistant turn when the stream settles.
@@ -73,6 +105,18 @@ export function ChatWindow() {
 
   return (
     <div className="flex flex-1 flex-col">
+      {messages.length > 0 && (
+        <div className="mb-2 flex justify-end">
+          <button
+            onClick={newConversation}
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-brand-muted transition hover:bg-white/50 hover:text-brand-navy"
+          >
+            <Icon name="chat" size={14} />
+            New conversation
+          </button>
+        </div>
+      )}
+
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto pb-4">
         {empty && (
           <div className="mx-auto mt-6 max-w-md text-center">
@@ -101,7 +145,7 @@ export function ChatWindow() {
         )}
 
         {messages.map((m, i) => (
-          <MessageBubble key={i} message={m} />
+          <MessageBubble key={m.id ?? i} message={m} />
         ))}
 
         {showLive && (

@@ -5,7 +5,13 @@ import { RichText } from "@/components/common/RichText";
 import { GlassCard } from "@/components/ui/GlassCard";
 import type { LessonPackage } from "@/types/domain";
 
-export function LessonOutput({ pkg }: { pkg: LessonPackage }) {
+export function LessonOutput({
+  pkg,
+  storeKey,
+}: {
+  pkg: LessonPackage;
+  storeKey?: string;
+}) {
   return (
     <div className="space-y-4 animate-fade-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -13,7 +19,7 @@ export function LessonOutput({ pkg }: { pkg: LessonPackage }) {
           <h2 className="font-display text-xl text-brand-navy">{pkg.title}</h2>
           {pkg.theme && <p className="text-sm text-muted">Theme: {pkg.theme}</p>}
         </div>
-        <ExportBar pkg={pkg} />
+        <ExportBar pkg={pkg} storeKey={storeKey} />
       </div>
 
       {pkg.sections.map((section, i) => (

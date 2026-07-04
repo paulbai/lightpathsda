@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { CalendarMonth } from "@/components/calendar/CalendarMonth";
 import { CategoryFilter } from "@/components/calendar/CategoryFilter";
+import { PageHeader } from "@/components/layout/PageHeader";
 import type { CalendarCategory } from "@/types/domain";
 
 export default function CalendarPage() {
@@ -15,12 +16,10 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="font-display text-2xl text-brand-navy">Calendar of Events</h1>
-        <p className="text-sm text-muted">
-          Official General Conference special days &amp; offerings — 2026
-        </p>
-      </header>
+      <PageHeader
+        title="Calendar of Events"
+        subtitle="Official General Conference special days & offerings — 2026"
+      />
 
       <CategoryFilter selected={category} onSelect={setCategory} />
       <CalendarMonth category={category} />

@@ -29,6 +29,31 @@ export interface ChatResponse {
   flagged: boolean;
 }
 
+export interface StudyTrack {
+  id: string;
+  track_key: string;
+  title: string;
+  description: string;
+  duration_weeks: number;
+  primary_sources: string[];
+  is_active: boolean;
+  sort_order: number;
+}
+
+export type SermonAudience =
+  | "general"
+  | "youth"
+  | "children"
+  | "new_members"
+  | "prayer_meeting";
+export type SermonLength = "short" | "standard" | "extended";
+
+export interface JournalEntry {
+  id: string;
+  text: string;
+  created_at: string; // ISO
+}
+
 export interface OnboardingStage {
   id: number;
   stage_number: number;

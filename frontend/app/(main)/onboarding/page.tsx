@@ -6,6 +6,7 @@
 // checks, progress) is Phase 2; this is the roadmap view.
 import { useQuery } from "@tanstack/react-query";
 
+import { PageHeader } from "@/components/layout/PageHeader";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
 import { getStages } from "@/lib/api/onboarding";
@@ -18,12 +19,10 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <header>
-        <h1 className="font-display text-2xl text-brand-navy">New Believer Path</h1>
-        <p className="text-sm text-muted">
-          A gentle, guided journey through the Adventist faith — no account needed
-        </p>
-      </header>
+      <PageHeader
+        title="New Believer Path"
+        subtitle="A gentle, guided journey through the Adventist faith — no account needed"
+      />
 
       {isLoading && (
         <div className="space-y-2">

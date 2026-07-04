@@ -2,6 +2,7 @@
 // app/(main)/sabbath-school/page.tsx — Sabbath School Preparation Assistant.
 import { useState } from "react";
 
+import { PageHeader } from "@/components/layout/PageHeader";
 import { LessonOutput } from "@/components/sabbath-school/LessonOutput";
 import { SabbathForm } from "@/components/sabbath-school/SabbathForm";
 import { generateLesson } from "@/lib/api/sabbath-school";
@@ -26,12 +27,10 @@ export default function SabbathSchoolPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <header className="no-print">
-        <h1 className="font-display text-2xl text-brand-navy">Sabbath School Assistant</h1>
-        <p className="text-sm text-muted">
-          A complete, citation-backed lesson package in seconds
-        </p>
-      </header>
+      <PageHeader
+        title="Sabbath School Assistant"
+        subtitle="A complete, citation-backed lesson package in seconds"
+      />
 
       <div className="no-print">
         <SabbathForm onGenerate={handleGenerate} loading={loading} />
