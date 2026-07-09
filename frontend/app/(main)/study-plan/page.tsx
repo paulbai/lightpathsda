@@ -55,7 +55,7 @@ export default function StudyPlanPage() {
                 {track.primary_sources.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full bg-brand-navy/8 px-2 py-0.5 text-[11px] text-brand-navy"
+                    className="rounded-full bg-brand-navy/10 px-2 py-0.5 text-[11px] text-brand-navy"
                   >
                     {s}
                   </span>

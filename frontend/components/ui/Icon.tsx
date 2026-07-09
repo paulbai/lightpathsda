@@ -5,6 +5,7 @@
 import type { ReactElement, SVGProps } from "react";
 
 export type IconName =
+  | "home"
   | "lamp"
   | "chat"
   | "path"
@@ -28,6 +29,13 @@ export type IconName =
   | "bell";
 
 const PATHS: Record<IconName, ReactElement> = {
+  home: (
+    <>
+      <path d="M4 11 12 4l8 7" />
+      <path d="M6 9.5V20h12V9.5" />
+      <path d="M10 20v-5h4v5" />
+    </>
+  ),
   lamp: (
     <>
       <path d="M12 3c-3 0-5 2.2-5 5 0 2.1 1.2 3.3 2 4.2.6.7.9 1.2.9 2.1h4.2c0-.9.3-1.4.9-2.1.8-.9 2-2.1 2-4.2 0-2.8-2-5-5-5Z" />

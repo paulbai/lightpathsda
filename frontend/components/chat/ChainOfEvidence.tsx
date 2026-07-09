@@ -52,7 +52,7 @@ export function ChainOfEvidence({
                 <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold/25 px-1 text-[11px] font-semibold text-[#9a7d2e]">
                   {c.marker}
                 </span>
-                <span className="rounded-full bg-brand-navy/8 px-2 py-0.5 text-[11px] font-medium text-brand-navy">
+                <span className="rounded-full bg-brand-navy/10 px-2 py-0.5 text-[11px] font-medium text-brand-navy">
                   {SOURCE_TIER_LABEL[c.source_tier] ?? c.source_tier}
                 </span>
                 <span

@@ -114,6 +114,38 @@
   }
 }
 
+/* ---- Dawn scene (home verse carousel) ---------------------------------- */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.9; }
+}
+@keyframes sun-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.07); }
+}
+@keyframes cloud-drift {
+  0% { transform: translateX(-4%); }
+  100% { transform: translateX(6%); }
+}
+@keyframes verse-in {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes verse-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.animate-twinkle { animation: twinkle 3.5s ease-in-out infinite; }
+.animate-sun { animation: sun-breathe 9s ease-in-out infinite; }
+.animate-cloud { animation: cloud-drift 26s ease-in-out infinite alternate; }
+.animate-verse-in { animation: verse-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-verse-progress { animation: verse-progress linear both; }
+
+/* Hide scrollbars on horizontal snap strips (still scrollable). */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* Print / Save-as-PDF: strip the app chrome, keep only the content.
    The browser's "Save as PDF" then produces a clean lesson/sermon handout —
    a zero-dependency export for low-end devices. (Server-side WeasyPrint is the

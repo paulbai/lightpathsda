@@ -5,18 +5,20 @@
 // after the welcome screen, then never again unless the browser is cleared.
 import { useEffect, useState } from "react";
 
+import { useDevice } from "@/components/providers/DeviceProvider";
 import { Icon } from "@/components/ui/Icon";
-import { getDeviceId, hasSeenDisclaimer, markDisclaimerSeen } from "@/lib/device/identity";
+import { hasSeenDisclaimer, markDisclaimerSeen } from "@/lib/device/identity";
 
 export function DisclaimerBanner() {
+  const { deviceId } = useDevice();
   const [show, setShow] = useState(false);
 
+  // Only AFTER the welcome screen (PRD §6 — "shown once per device after the
+  // name screen"). Depending on the context's deviceId means this also fires
+  // the moment a first-time user registers, without a page reload.
   useEffect(() => {
-    // Only AFTER the welcome screen: a device_id exists once the user has
-    // started. This prevents the disclaimer overlapping the welcome screen on
-    // a brand-new device (PRD §6 — "shown once per device after the name screen").
-    if (getDeviceId() && !hasSeenDisclaimer()) setShow(true);
-  }, []);
+    if (deviceId && !hasSeenDisclaimer()) setShow(true);
+  }, [deviceId]);
 
   if (!show) return null;
 

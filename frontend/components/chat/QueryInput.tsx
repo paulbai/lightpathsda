@@ -39,7 +39,7 @@ export function QueryInput({
         }}
         rows={1}
         maxLength={2000}
-        placeholder="Ask a question about Scripture, the Spirit of Prophecy…"
+        placeholder="Ask a question…"
         className="max-h-32 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] text-brand-navy outline-none placeholder:text-muted"
       />
       <button

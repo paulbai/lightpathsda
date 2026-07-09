@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Icon } from "@/components/ui/Icon";
-import { NAV_ITEMS } from "@/lib/utils/constants";
+import { NAV_ITEMS, isNavActive } from "@/lib/utils/constants";
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -14,7 +14,7 @@ export function MobileNav() {
     <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 md:hidden">
       <div className="glass-strong mx-auto flex max-w-md items-center justify-around rounded-3xl px-2 py-2 shadow-glass-lg">
         {items.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = isNavActive(pathname, item.href);
           return (
             <Link
               key={item.href}

@@ -11,15 +11,24 @@ export interface NavItem {
 }
 
 // Feature navigation. Mirrors the (main) route group — all public, no auth.
+// Home is the hub: everything is reachable from its tiles, so the mobile bar
+// stays at five thumb-sized targets.
 export const NAV_ITEMS: NavItem[] = [
+  { href: "/", label: "Home", icon: "home", mobile: true },
   { href: "/chat", label: "Ask", icon: "chat", mobile: true },
-  { href: "/onboarding", label: "New Believer Path", icon: "path", mobile: true },
   { href: "/sabbath-school", label: "Sabbath School", icon: "book", mobile: true },
   { href: "/sermon", label: "Sermon Builder", icon: "scroll" },
+  { href: "/onboarding", label: "New Believer Path", icon: "path" },
   { href: "/study-plan", label: "Study Plans", icon: "check" },
   { href: "/calendar", label: "Calendar", icon: "calendar", mobile: true },
   { href: "/journal", label: "Journal", icon: "journal", mobile: true },
 ];
+
+/** Active-route check that doesn't let "/" swallow every path. */
+export function isNavActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 // Calendar category colour coding (PRD §5.7.3). Full literal Tailwind classes
 // so the JIT compiler keeps them (no dynamic-class purging surprises).

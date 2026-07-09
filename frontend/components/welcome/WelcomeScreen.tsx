@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useDevice } from "@/components/providers/DeviceProvider";
 import { Icon } from "@/components/ui/Icon";
 
-export default function WelcomeScreen() {
+export default function WelcomeScreen({ onDone }: { onDone?: () => void }) {
   const router = useRouter();
   const { register } = useDevice();
   const [name, setName] = useState("");
@@ -21,11 +21,18 @@ export default function WelcomeScreen() {
     if (busy) return;
     setBusy(true);
     await register(name); // initDeviceId + setDisplayName + POST /device/register
-    router.push("/chat");
+    if (onDone) onDone(); // reveal the home hub in place
+    else router.push("/");
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto p-5">
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto p-5"
+      style={{
+        background:
+          "linear-gradient(180deg, #131f38 0%, #1B2A4A 34%, #3d3f66 56%, #8a6a5c 74%, #c98d52 88%, #e8b878 100%)",
+      }}
+    >
       <div className="glass-strong w-full max-w-sm rounded-3xl p-8 text-center shadow-glass-lg animate-fade-up">
         <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-gold/15 text-brand-gold shadow-soft">
           <Icon name="lamp" size={34} />
