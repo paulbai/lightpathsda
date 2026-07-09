@@ -8,10 +8,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { VERSES, dailyStartIndex } from "@/lib/data/verses";
-import { isSabbath } from "@/lib/utils/date";
+import { useSpeech } from "@/lib/hooks/useSpeech";
+import { shareVerseImage } from "@/lib/utils/verseImage";
+import { formatUntil, sabbathInfo } from "@/lib/utils/date";
 
 const HOLD_MS = 60_000; // one minute per verse — unhurried reading
 const SWIPE_PX = 42;
+// Show the "Sabbath begins in…" chip within this window before Friday 18:00.
+const COUNTDOWN_WINDOW_MS = 26 * 3_600_000;
 
 function greetingFor(hour: number): string {
   if (hour < 12) return "Good morning";
@@ -31,16 +35,32 @@ export function VerseScene({ displayName }: { displayName: string }) {
   const [index, setIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [greeting, setGreeting] = useState("Welcome");
-  const [sabbath, setSabbath] = useState(false);
+  const [sabbathChip, setSabbathChip] = useState<string | null>(null);
+  const [shared, setShared] = useState(false);
   const touchX = useRef<number | null>(null);
+  const verseRef = useRef<HTMLParagraphElement>(null);
+  const { supported: canSpeak, speaking, speak, stop } = useSpeech();
 
-  // Client-only personalisation (avoids SSR/hydration mismatch).
+  // Client-only personalisation (avoids SSR/hydration mismatch). The Sabbath
+  // window is Friday 18:00 → Saturday 18:00; the chip ticks every minute.
   useEffect(() => {
-    const now = new Date();
-    setIndex(dailyStartIndex(now));
-    setGreeting(greetingFor(now.getHours()));
-    setSabbath(isSabbath(now));
+    const update = () => {
+      const now = new Date();
+      setGreeting(greetingFor(now.getHours()));
+      const { isSabbath, nextChange } = sabbathInfo(now);
+      if (isSabbath) {
+        setSabbathChip("✨ Happy Sabbath");
+      } else if (nextChange.getTime() - now.getTime() <= COUNTDOWN_WINDOW_MS) {
+        setSabbathChip(`🕯 Sabbath in ${formatUntil(nextChange, now)}`);
+      } else {
+        setSabbathChip(null);
+      }
+    };
+    setIndex(dailyStartIndex(new Date()));
+    update();
     setMounted(true);
+    const tick = setInterval(update, 60_000);
+    return () => clearInterval(tick);
   }, []);
 
   const go = useCallback((delta: number) => {
@@ -125,9 +145,9 @@ export function VerseScene({ displayName }: { displayName: string }) {
           </p>
           <p className="text-[11px] text-white/50">Light for the path — daily</p>
         </div>
-        {sabbath && (
+        {sabbathChip && (
           <span className="rounded-full bg-brand-gold/25 px-3 py-1 text-[11px] font-semibold text-[#f2ddab] backdrop-blur-sm">
-            ✨ Happy Sabbath
+            {sabbathChip}
           </span>
         )}
       </div>
@@ -136,6 +156,7 @@ export function VerseScene({ displayName }: { displayName: string }) {
       <div className="relative z-10 flex min-h-[340px] flex-col items-center justify-center px-7 pb-14 pt-16 text-center sm:min-h-[360px] sm:px-16">
         <div key={index} className="animate-verse-in">
           <p
+            ref={verseRef}
             className="mx-auto max-w-xl font-display text-[19px] leading-relaxed text-[#faf6ec] sm:text-[22px]"
             style={{ textShadow: "0 2px 18px rgba(10,16,32,0.45)" }}
           >
@@ -165,11 +186,41 @@ export function VerseScene({ displayName }: { displayName: string }) {
         <Icon name="chevron-right" size={20} />
       </button>
 
-      {/* Footer: counter + swipe hint + progress */}
+      {/* Footer: share + listen, counter, progress */}
       <div className="absolute inset-x-0 bottom-0 z-10">
-        <div className="flex items-center justify-between px-5 pb-3">
-          <span className="text-[11px] text-white/45 sm:hidden">swipe for more</span>
-          <span className="ml-auto rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white/70 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-4 pb-2.5">
+          <div className="flex items-center gap-1">
+            <button
+              aria-label="Share this verse as an image"
+              onClick={async () => {
+                const family = verseRef.current
+                  ? getComputedStyle(verseRef.current).fontFamily
+                  : "Georgia, serif";
+                const result = await shareVerseImage(verse.text, verse.reference, family);
+                if (result.ok) {
+                  setShared(true);
+                  setTimeout(() => setShared(false), 1800);
+                }
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"
+            >
+              <Icon name={shared ? "check" : "share"} size={17} />
+            </button>
+            {canSpeak && (
+              <button
+                aria-label={speaking ? "Stop reading" : "Read this verse aloud"}
+                onClick={() =>
+                  speaking ? stop() : speak(`${verse.text} — ${verse.reference}`)
+                }
+                className={`flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/10 ${
+                  speaking ? "text-brand-gold" : "text-white/60 hover:text-white"
+                }`}
+              >
+                <Icon name={speaking ? "close" : "speaker"} size={17} />
+              </button>
+            )}
+          </div>
+          <span className="rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white/70 backdrop-blur-sm">
             {index + 1} / {VERSES.length}
           </span>
         </div>

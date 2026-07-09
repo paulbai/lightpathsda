@@ -3,7 +3,7 @@
   App shell + static assets cached for low-bandwidth resilience. Chat requires a
   live connection and is never cached. Calendar uses stale-while-revalidate.
 */
-const CACHE = "lightpath-v1";
+const CACHE = "lightpath-v2";
 const SHELL = ["/", "/calendar"];
 
 self.addEventListener("install", (event) => {
@@ -28,6 +28,20 @@ self.addEventListener("fetch", (event) => {
 
   // Never cache chat / streaming or cross-origin API calls.
   if (url.pathname.includes("/chat")) return;
+
+  // Bible books: cache-first — once a book is opened it reads fully offline.
+  if (url.pathname.startsWith("/bible/kjv/")) {
+    event.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res.ok) cache.put(request, res.clone());
+        return res;
+      }),
+    );
+    return;
+  }
 
   // Calendar API: stale-while-revalidate.
   if (url.pathname.includes("/calendar/events")) {

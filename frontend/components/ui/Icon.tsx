@@ -6,6 +6,11 @@ import type { ReactElement, SVGProps } from "react";
 
 export type IconName =
   | "home"
+  | "bible"
+  | "library"
+  | "prayer"
+  | "share"
+  | "speaker"
   | "lamp"
   | "chat"
   | "path"
@@ -34,6 +39,37 @@ const PATHS: Record<IconName, ReactElement> = {
       <path d="M4 11 12 4l8 7" />
       <path d="M6 9.5V20h12V9.5" />
       <path d="M10 20v-5h4v5" />
+    </>
+  ),
+  bible: (
+    <>
+      <path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" />
+      <path d="M11.5 8v5M9 10.5h5" />
+    </>
+  ),
+  library: (
+    <>
+      <path d="M4 4.5h3.2V20H4zM9.4 4.5h3.2V20H9.4z" />
+      <path d="m15 5.6 3.1-.9L21.5 19l-3.1.9Z" />
+    </>
+  ),
+  prayer: (
+    <>
+      <path d="M12 3c1.6 2 2.8 3.6 2.8 5.3a2.8 2.8 0 1 1-5.6 0C9.2 6.6 10.4 5 12 3Z" />
+      <path d="M8.5 13.5h7M10 13.5V20h4v-6.5" />
+    </>
+  ),
+  share: (
+    <>
+      <path d="M14 4h6v6" />
+      <path d="M20 4 11 13" />
+      <path d="M18 14v6H5V7h6" />
+    </>
+  ),
+  speaker: (
+    <>
+      <path d="M4 10v4h3l5 4V6l-5 4H4Z" />
+      <path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10" />
     </>
   ),
   lamp: (

@@ -29,7 +29,48 @@ export function formatEventDate(start: string, end?: string | null): string {
   return `${startStr} – ${MONTHS_SHORT[e.getMonth()]} ${e.getDate()}`;
 }
 
-/** True if the given date falls on the Sabbath (Saturday). */
+/**
+ * Sabbath window: Friday 18:00 → Saturday 18:00 (per product decision;
+ * fixed 6PM boundaries rather than computed sunset for the MVP).
+ */
+export interface SabbathInfo {
+  isSabbath: boolean;
+  /** When the current state flips: Sabbath end (Sat 18:00) or next start (Fri 18:00). */
+  nextChange: Date;
+}
+
+export function sabbathInfo(now: Date): SabbathInfo {
+  const day = now.getDay(); // 0 Sun … 5 Fri, 6 Sat
+  const hour = now.getHours();
+  const inSabbath = (day === 5 && hour >= 18) || (day === 6 && hour < 18);
+
+  if (inSabbath) {
+    const end = new Date(now);
+    end.setHours(18, 0, 0, 0);
+    if (day === 5) end.setDate(end.getDate() + 1); // Friday evening → Saturday 18:00
+    return { isSabbath: true, nextChange: end };
+  }
+
+  const start = new Date(now);
+  start.setHours(18, 0, 0, 0);
+  const daysUntilFriday = (5 - day + 7) % 7;
+  start.setDate(start.getDate() + daysUntilFriday);
+  if (start <= now) start.setDate(start.getDate() + 7); // Sat evening → next Friday
+  return { isSabbath: false, nextChange: start };
+}
+
+/** True if the given moment falls within the Sabbath (Fri 18:00 – Sat 18:00). */
 export function isSabbath(date: Date): boolean {
-  return date.getDay() === 6;
+  return sabbathInfo(date).isSabbath;
+}
+
+/** "3h 12m", "45m", or "2d 4h" until a future moment. */
+export function formatUntil(target: Date, now: Date): string {
+  const mins = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60_000));
+  const d = Math.floor(mins / 1440);
+  const h = Math.floor((mins % 1440) / 60);
+  const m = mins % 60;
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
 }

@@ -15,13 +15,16 @@ export interface NavItem {
 // stays at five thumb-sized targets.
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", icon: "home", mobile: true },
+  { href: "/bible", label: "Bible", icon: "bible", mobile: true },
   { href: "/chat", label: "Ask", icon: "chat", mobile: true },
   { href: "/sabbath-school", label: "Sabbath School", icon: "book", mobile: true },
   { href: "/sermon", label: "Sermon Builder", icon: "scroll" },
   { href: "/onboarding", label: "New Believer Path", icon: "path" },
   { href: "/study-plan", label: "Study Plans", icon: "check" },
+  { href: "/library", label: "Library", icon: "library" },
+  { href: "/prayer", label: "Prayer", icon: "prayer" },
   { href: "/calendar", label: "Calendar", icon: "calendar", mobile: true },
-  { href: "/journal", label: "Journal", icon: "journal", mobile: true },
+  { href: "/journal", label: "Journal", icon: "journal" },
 ];
 
 /** Active-route check that doesn't let "/" swallow every path. */

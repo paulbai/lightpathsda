@@ -11,14 +11,16 @@ interface Tile {
 }
 
 const TILES: Tile[] = [
+  { href: "/bible", icon: "bible", label: "The Bible", desc: "KJV · reads offline" },
   { href: "/chat", icon: "chat", label: "Ask", desc: "Cited answers from Scripture" },
   { href: "/sabbath-school", icon: "book", label: "Sabbath School", desc: "This week's lesson, prepared" },
   { href: "/sermon", icon: "scroll", label: "Sermon Builder", desc: "A framework in minutes" },
   { href: "/onboarding", icon: "path", label: "New Believer Path", desc: "Nine gentle stages" },
   { href: "/study-plan", icon: "check", label: "Study Plans", desc: "Topics, week by week" },
+  { href: "/library", icon: "library", label: "Library", desc: "Beliefs, EGW, Manual" },
+  { href: "/prayer", icon: "prayer", label: "Prayer", desc: "Requests & answers" },
   { href: "/calendar", icon: "calendar", label: "Calendar", desc: "GC special days 2026" },
   { href: "/journal", icon: "journal", label: "Journal", desc: "Private reflections" },
-  { icon: "lamp", label: "The Bible", desc: "Coming soon" }, // reader lands post-demo
 ];
 
 function TileInner({ tile }: { tile: Tile }) {

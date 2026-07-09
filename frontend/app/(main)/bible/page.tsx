@@ -1,0 +1,87 @@
+"use client";
+// app/(main)/bible/page.tsx — the Bible (KJV, public domain, offline-capable).
+// Books load on demand and are cached by the service worker for offline reading.
+import Link from "next/link";
+import { useState } from "react";
+
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Icon } from "@/components/ui/Icon";
+import { readLastPosition, type LastRead } from "@/lib/bible";
+import { BIBLE_BOOKS } from "@/lib/data/bible-manifest";
+
+export default function BiblePage() {
+  const [query, setQuery] = useState("");
+  const [lastRead] = useState<LastRead | null>(() =>
+    typeof window === "undefined" ? null : readLastPosition(),
+  );
+
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? BIBLE_BOOKS.filter((b) => b.name.toLowerCase().includes(q))
+    : BIBLE_BOOKS;
+  const testaments = [
+    { key: "OT" as const, label: "Old Testament" },
+    { key: "NT" as const, label: "New Testament" },
+  ];
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <PageHeader title="The Bible" subtitle="King James Version · reads offline once opened" />
+
+      {lastRead && !q && (
+        <Link
+          href={`/bible/${lastRead.slug}/${lastRead.chapter}`}
+          className="glass flex items-center justify-between rounded-3xl p-4 transition active:translate-y-px"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-gold shadow-soft">
+              <Icon name="bible" size={20} />
+            </span>
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-muted">
+                Continue reading
+              </p>
+              <p className="font-display text-[15px] text-brand-navy">
+                {lastRead.name} {lastRead.chapter}
+              </p>
+            </div>
+          </div>
+          <Icon name="chevron-right" size={18} className="text-brand-muted" />
+        </Link>
+      )}
+
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Find a book…"
+        className="w-full rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+      />
+
+      {testaments.map(({ key, label }) => {
+        const books = filtered.filter((b) => b.testament === key);
+        if (books.length === 0) return null;
+        return (
+          <section key={key}>
+            <h2 className="mb-2 px-1 font-display text-lg text-brand-navy">{label}</h2>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {books.map((book) => (
+                <Link
+                  key={book.slug}
+                  href={`/bible/${book.slug}`}
+                  className="glass rounded-2xl px-3.5 py-3 transition active:translate-y-px"
+                >
+                  <p className="truncate text-[14px] font-semibold text-brand-navy">
+                    {book.name}
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    {book.chapters} chapter{book.chapters > 1 ? "s" : ""}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
