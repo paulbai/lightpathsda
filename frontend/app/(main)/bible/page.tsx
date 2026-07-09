@@ -2,18 +2,35 @@
 // app/(main)/bible/page.tsx — the Bible (KJV, public domain, offline-capable).
 // Books load on demand and are cached by the service worker for offline reading.
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Icon } from "@/components/ui/Icon";
-import { readLastPosition, type LastRead } from "@/lib/bible";
+import {
+  TRANSLATIONS,
+  getTranslation,
+  readLastPosition,
+  setTranslation,
+  type LastRead,
+  type Translation,
+} from "@/lib/bible";
 import { BIBLE_BOOKS } from "@/lib/data/bible-manifest";
 
 export default function BiblePage() {
   const [query, setQuery] = useState("");
-  const [lastRead] = useState<LastRead | null>(() =>
-    typeof window === "undefined" ? null : readLastPosition(),
-  );
+  const [edition, setEdition] = useState<Translation>("kjv");
+  const [lastRead, setLastRead] = useState<LastRead | null>(null);
+
+  // Client-only reads (localStorage) after mount.
+  useEffect(() => {
+    setEdition(getTranslation());
+    setLastRead(readLastPosition());
+  }, []);
+
+  function chooseEdition(t: Translation) {
+    setEdition(t);
+    setTranslation(t);
+  }
 
   const q = query.trim().toLowerCase();
   const filtered = q
@@ -26,7 +43,33 @@ export default function BiblePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader title="The Bible" subtitle="King James Version · reads offline once opened" />
+      <PageHeader
+        title="The Bible"
+        subtitle={`${TRANSLATIONS[edition].name} · reads offline once opened`}
+      />
+
+      {/* Edition toggle — public-domain editions only (NKJV awaits licensing). */}
+      <div className="glass flex rounded-2xl p-1" role="tablist" aria-label="Bible edition">
+        {(Object.keys(TRANSLATIONS) as Translation[]).map((t) => {
+          const active = edition === t;
+          return (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={active}
+              onClick={() => chooseEdition(t)}
+              className={`flex-1 rounded-xl px-3 py-2 text-center transition ${
+                active ? "bg-brand-navy text-brand-cream shadow-glass" : "text-brand-slate"
+              }`}
+            >
+              <span className="block text-[14px] font-semibold">{TRANSLATIONS[t].label}</span>
+              <span className={`block text-[10.5px] ${active ? "text-brand-cream/70" : "text-muted"}`}>
+                {TRANSLATIONS[t].tagline}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       {lastRead && !q && (
         <Link

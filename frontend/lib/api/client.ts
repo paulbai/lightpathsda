@@ -5,11 +5,18 @@
 // device header is attached in exactly one place.
 import { getDeviceId } from "@/lib/device/identity";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// API base. When NEXT_PUBLIC_API_URL is unset (local dev), derive it from the
+// page's own hostname so the app works from another device on the same WiFi
+// (e.g. a phone opening http://192.168.x.x:3000 talks to :8000 on the Mac).
+function apiBase(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
+  if (typeof window !== "undefined") return `http://${window.location.hostname}:8000`;
+  return "http://localhost:8000";
+}
 
 export async function apiFetch(path: string, options: RequestInit = {}) {
   const deviceId = getDeviceId();
-  return fetch(`${API_URL}${path}`, {
+  return fetch(`${apiBase()}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -21,7 +28,7 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
 
 /** Base URL for endpoints reached directly (e.g. EventSource SSE). */
 export function apiUrl(path: string): string {
-  return `${API_URL}${path}`;
+  return `${apiBase()}${path}`;
 }
 
 /** Unwrap the backend APIResponse envelope, throwing on { success: false }. */

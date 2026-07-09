@@ -1,6 +1,41 @@
-// lib/bible.ts — KJV loader. Books are static JSON in /public/bible/kjv/,
-// fetched on demand (~10–200KB each) and cached offline by the service worker.
+// lib/bible.ts — Scripture loader. Books are static JSON under
+// /public/bible/<edition>/, fetched on demand (~10–200KB each) and cached
+// offline by the service worker.
+//
+// Editions are PUBLIC DOMAIN only: KJV and the World English Bible (modern
+// English). NKJV is copyrighted (Thomas Nelson) and can only be added via the
+// licensed API.Bible integration (BIBLE_ID_NKJV is already reserved in the
+// architecture) once terms are confirmed — never bundled as static text.
 import { BIBLE_BOOKS, type BibleBook } from "@/lib/data/bible-manifest";
+
+export type Translation = "kjv" | "web";
+
+export const TRANSLATIONS: Record<
+  Translation,
+  { label: string; name: string; tagline: string }
+> = {
+  kjv: { label: "KJV", name: "King James Version", tagline: "The classic text" },
+  web: { label: "WEB", name: "World English Bible", tagline: "Modern English" },
+};
+
+const TRANSLATION_KEY = "lp_bible_translation";
+
+export function getTranslation(): Translation {
+  try {
+    const t = localStorage.getItem(TRANSLATION_KEY);
+    return t === "web" ? "web" : "kjv";
+  } catch {
+    return "kjv";
+  }
+}
+
+export function setTranslation(t: Translation): void {
+  try {
+    localStorage.setItem(TRANSLATION_KEY, t);
+  } catch {
+    /* storage blocked */
+  }
+}
 
 export interface BibleVerse {
   v: number;
@@ -17,14 +52,18 @@ export function getBook(slug: string): BibleBook | undefined {
   return BIBLE_BOOKS.find((b) => b.slug === slug);
 }
 
-export async function loadBook(slug: string): Promise<BibleChapter[]> {
-  const cached = bookCache.get(slug);
+export async function loadBook(
+  slug: string,
+  translation: Translation = "kjv",
+): Promise<BibleChapter[]> {
+  const key = `${translation}:${slug}`;
+  const cached = bookCache.get(key);
   if (cached) return cached;
 
   const book = getBook(slug);
   if (!book) throw new Error(`Unknown book: ${slug}`);
 
-  const res = await fetch(`/bible/kjv/${book.file}`);
+  const res = await fetch(`/bible/${translation}/${book.file}`);
   if (!res.ok) throw new Error(`Failed to load ${book.name}`);
   const raw = (await res.json()) as {
     chapters: { chapter: string; verses: { verse: string; text: string }[] }[];
@@ -34,7 +73,7 @@ export async function loadBook(slug: string): Promise<BibleChapter[]> {
     chapter: Number(c.chapter),
     verses: c.verses.map((v) => ({ v: Number(v.verse), text: v.text })),
   }));
-  bookCache.set(slug, chapters);
+  bookCache.set(key, chapters);
   return chapters;
 }
 

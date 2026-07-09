@@ -10,11 +10,14 @@ import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import {
+  TRANSLATIONS,
   adjacentChapter,
   getBook,
+  getTranslation,
   loadBook,
   saveLastPosition,
   type BibleChapter,
+  type Translation,
 } from "@/lib/bible";
 import { useSpeech } from "@/lib/hooks/useSpeech";
 
@@ -26,15 +29,18 @@ export default function ChapterPage() {
   if (!valid) notFound();
 
   const [chapter, setChapter] = useState<BibleChapter | null>(null);
+  const [edition, setEdition] = useState<Translation>("kjv");
   const [error, setError] = useState(false);
   const { supported: canSpeak, speaking, speak, stop } = useSpeech();
 
   useEffect(() => {
     let cancelled = false;
+    const translation = getTranslation();
+    setEdition(translation);
     setChapter(null);
     setError(false);
     stop();
-    loadBook(book!.slug)
+    loadBook(book!.slug, translation)
       .then((chapters) => {
         if (cancelled) return;
         setChapter(chapters[chapterNum - 1] ?? null);
@@ -79,9 +85,12 @@ export default function ChapterPage() {
           >
             <Icon name="chevron-left" size={18} />
           </Link>
-          <h1 className="font-display text-xl text-brand-navy sm:text-2xl">
-            {book!.name} {chapterNum}
-          </h1>
+          <div>
+            <h1 className="font-display text-xl leading-tight text-brand-navy sm:text-2xl">
+              {book!.name} {chapterNum}
+            </h1>
+            <p className="text-[11px] text-muted">{TRANSLATIONS[edition].label}</p>
+          </div>
         </div>
         {canSpeak && chapter && (
           <button

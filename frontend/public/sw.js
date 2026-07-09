@@ -29,8 +29,8 @@ self.addEventListener("fetch", (event) => {
   // Never cache chat / streaming or cross-origin API calls.
   if (url.pathname.includes("/chat")) return;
 
-  // Bible books: cache-first — once a book is opened it reads fully offline.
-  if (url.pathname.startsWith("/bible/kjv/")) {
+  // Bible books (any edition): cache-first — once opened, a book reads offline.
+  if (url.pathname.startsWith("/bible/kjv/") || url.pathname.startsWith("/bible/web/")) {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const cached = await cache.match(request);
