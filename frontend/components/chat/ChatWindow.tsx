@@ -157,8 +157,9 @@ export function ChatWindow() {
         )}
       </div>
 
-      {/* Pinned above the mobile tab bar; normal flow bottom on desktop. */}
-      <div className="sticky bottom-[5.5rem] z-20 pt-2 md:bottom-4">
+      {/* Pinned above the mobile tab bar (safe-area aware for iPhone home
+          indicators); normal flow bottom on desktop. */}
+      <div className="sticky bottom-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))] z-20 pt-2 md:bottom-4">
         <QueryInput onSend={send} disabled={pending} />
       </div>
     </div>

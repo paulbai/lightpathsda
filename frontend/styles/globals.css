@@ -36,6 +36,16 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Hard guarantee: the page NEVER scrolls horizontally, on any engine.
+     (Wide content must scroll inside its own overflow-x-auto container.)
+     `clip` avoids creating a scroll container; `hidden` is the fallback. */
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100vw;
+  }
+
   body {
     color: var(--brand-slate);
     font-feature-settings: "cv11", "ss01";

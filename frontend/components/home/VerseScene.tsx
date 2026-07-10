@@ -154,10 +154,10 @@ export function VerseScene({ displayName }: { displayName: string }) {
 
       {/* The verse */}
       <div className="relative z-10 flex min-h-[340px] flex-col items-center justify-center px-7 pb-14 pt-16 text-center sm:min-h-[360px] sm:px-16">
-        <div key={index} className="animate-verse-in">
+        <div key={index} className="w-full animate-verse-in">
           <p
             ref={verseRef}
-            className="mx-auto max-w-xl font-display text-[19px] leading-relaxed text-[#faf6ec] sm:text-[22px]"
+            className="mx-auto max-w-xl font-display text-[19px] leading-relaxed text-[#faf6ec] [text-wrap:balance] sm:text-[22px]"
             style={{ textShadow: "0 2px 18px rgba(10,16,32,0.45)" }}
           >
             “{verse.text}”

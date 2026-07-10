@@ -7,7 +7,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
       <Sidebar />
-      <main className="flex-1 px-4 pb-28 pt-5 sm:px-6 md:pb-8 md:pt-8">{children}</main>
+      {/* min-w-0 is load-bearing: without it, Safari sizes this flex item to the
+          min-content of horizontal scroll strips inside it and the whole page
+          lays out wider than the phone screen. */}
+      <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 md:pb-8 md:pt-8">{children}</main>
       <MobileNav />
       <DisclaimerBanner />
     </div>
