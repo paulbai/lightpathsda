@@ -11,6 +11,8 @@ export type IconName =
   | "prayer"
   | "share"
   | "speaker"
+  | "thumb-up"
+  | "thumb-down"
   | "lamp"
   | "chat"
   | "path"
@@ -70,6 +72,18 @@ const PATHS: Record<IconName, ReactElement> = {
     <>
       <path d="M4 10v4h3l5 4V6l-5 4H4Z" />
       <path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10" />
+    </>
+  ),
+  "thumb-up": (
+    <>
+      <path d="M7 11v9H4v-9h3Z" />
+      <path d="M7 11.5 11 4c1.3 0 2.2 1 2.2 2.2 0 .5-.4 2-.9 3.3h5c1 0 1.8.9 1.6 1.9l-1.2 6.4c-.2 1-1 1.7-2 1.7H7" />
+    </>
+  ),
+  "thumb-down": (
+    <>
+      <path d="M17 13V4h3v9h-3Z" />
+      <path d="M17 12.5 13 20c-1.3 0-2.2-1-2.2-2.2 0-.5.4-2 .9-3.3h-5c-1 0-1.8-.9-1.6-1.9l1.2-6.4c.2-1 1-1.7 2-1.7H17" />
     </>
   ),
   lamp: (

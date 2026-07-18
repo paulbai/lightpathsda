@@ -58,3 +58,24 @@ def get_event(event_id: str) -> Optional[dict]:
     )
     data = result.data or []
     return data[0] if data else None
+
+
+# -- Admin writes (service role; RLS admin policy applies in production) ------
+def create_event(event: dict) -> dict:
+    sb = get_supabase()
+    result = sb.table("calendar_events").insert(event).execute()
+    return result.data[0]
+
+
+def update_event(event_id: str, fields: dict) -> Optional[dict]:
+    sb = get_supabase()
+    result = (
+        sb.table("calendar_events").update(fields).eq("id", event_id).execute()
+    )
+    data = result.data or []
+    return data[0] if data else None
+
+
+def delete_event(event_id: str) -> None:
+    sb = get_supabase()
+    sb.table("calendar_events").delete().eq("id", event_id).execute()

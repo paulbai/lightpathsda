@@ -53,6 +53,13 @@ class SermonRequest(BaseModel):
     length: Literal["short", "standard", "extended"] = "standard"
 
 
+class FeedbackRequest(BaseModel):
+    """POST /chat/feedback — thumbs up/down on an assistant message."""
+
+    message_id: str
+    rating: Literal["up", "down"]
+
+
 class ReminderRequest(BaseModel):
     """POST /notifications/reminder."""
 

@@ -33,10 +33,15 @@ export default function SermonPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader
-        title="Sermon Builder"
-        subtitle="A cited framework in minutes — you review, edit, and enrich"
-      />
+      <div className="flex items-end justify-between gap-3">
+        <PageHeader
+          title="Sermon Builder"
+          subtitle="A cited framework in minutes — you review, edit, and enrich"
+        />
+        <a href="/saved" className="no-print shrink-0 text-sm font-medium text-brand-muted transition hover:text-brand-navy">
+          Saved →
+        </a>
+      </div>
 
       <div className="no-print">
         <SermonForm onGenerate={handleGenerate} loading={loading} />

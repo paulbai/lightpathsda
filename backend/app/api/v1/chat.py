@@ -18,9 +18,11 @@ from fastapi.responses import StreamingResponse
 
 from app.db.queries import audit as audit_q
 from app.db.queries import sessions as sessions_q
+from fastapi import HTTPException
+
 from app.dependencies import get_device_id
 from app.models.domain import ChatTurn
-from app.models.request import ChatRequest
+from app.models.request import ChatRequest, FeedbackRequest
 from app.models.response import APIResponse, ChatResponse
 from app.rate_limit import limiter
 from app.services.rag import guardrails, pipeline
@@ -194,8 +196,22 @@ def chat_stream(
                 device_id=device_id, message_id=msg["id"], flag_detail=flag_detail,
                 retrieved_chunks=retrieved,
             )
+        # Final frame: hand the client the persisted message id (for feedback).
+        yield sse({"type": "saved", "message_id": msg["id"], "session_id": sid})
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
+
+
+@router.post("/feedback", response_model=APIResponse)
+def rate_message(
+    body: FeedbackRequest,
+    device_id: str = Depends(get_device_id),
+) -> APIResponse:
+    """Thumbs up/down on an assistant answer (accuracy KPI, PRD §3.2)."""
+    updated = sessions_q.set_message_rating(device_id, body.message_id, body.rating)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Message not found")
+    return APIResponse(success=True, data={"message_id": body.message_id, "rating": body.rating})
 
 
 @router.get("/history/{session_id}", response_model=APIResponse)

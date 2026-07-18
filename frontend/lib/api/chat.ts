@@ -18,6 +18,14 @@ export async function sendChat(
   return unwrap<ChatResponse>(res);
 }
 
+export async function rateMessage(messageId: string, rating: "up" | "down"): Promise<void> {
+  const res = await apiFetch("/api/v1/chat/feedback", {
+    method: "POST",
+    body: JSON.stringify({ message_id: messageId, rating }),
+  });
+  await unwrap(res);
+}
+
 export async function getHistory(sessionId: string): Promise<ChatMessage[]> {
   const res = await apiFetch(`/api/v1/chat/history/${sessionId}`);
   const data = await unwrap<{ session_id: string; messages: ChatMessage[] }>(res);

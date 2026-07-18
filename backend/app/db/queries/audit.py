@@ -33,6 +33,45 @@ def write_audit_log(
         "query_text": query_text,
         "response_text": response_text,
         "retrieved_chunks": retrieved_chunks,
+        # Explicit (not relying on the SQL default) so the in-memory LOCAL_MODE
+        # store filters correctly too.
+        "review_status": "pending",
     }
     result = sb.table("audit_logs").insert(row).execute()
     return result.data[0]
+
+
+def list_audit_logs(review_status: str = "pending") -> list[dict]:
+    """Admin: the pastoral review queue (Technical Architecture §12)."""
+    sb = get_supabase()
+    result = (
+        sb.table("audit_logs")
+        .select("*")
+        .eq("review_status", review_status)
+        .order("created_at", desc=True)
+        .execute()
+    )
+    return result.data or []
+
+
+def resolve_audit_log(
+    audit_id: str, review_status: str, review_note: Optional[str] = None
+) -> Optional[dict]:
+    """Admin: mark an audit entry resolved/escalated with an optional note."""
+    from datetime import datetime, timezone
+
+    sb = get_supabase()
+    result = (
+        sb.table("audit_logs")
+        .update(
+            {
+                "review_status": review_status,
+                "review_note": review_note,
+                "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        .eq("id", audit_id)
+        .execute()
+    )
+    data = result.data or []
+    return data[0] if data else None

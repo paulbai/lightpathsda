@@ -34,6 +34,26 @@ def delete_event_reminder(device_id: str, calendar_event_id: str) -> None:
     ).execute()
 
 
+def upsert_push_subscription(
+    device_id: str, endpoint: str, p256dh_key: str, auth_key: str
+) -> dict:
+    """Store a Web Push subscription (UNIQUE(device_id, endpoint)); delivery
+    runs in the daily cron once VAPID keys are configured."""
+    sb = get_supabase()
+    sb.table("push_subscriptions").delete().eq("device_id", device_id).eq(
+        "endpoint", endpoint
+    ).execute()
+    result = sb.table("push_subscriptions").insert(
+        {
+            "device_id": device_id,
+            "endpoint": endpoint,
+            "p256dh_key": p256dh_key,
+            "auth_key": auth_key,
+        }
+    ).execute()
+    return result.data[0]
+
+
 def list_event_reminders(device_id: str) -> list[dict]:
     sb = get_supabase()
     result = (

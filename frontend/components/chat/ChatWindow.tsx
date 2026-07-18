@@ -74,6 +74,7 @@ export function ChatWindow() {
         ...m,
         {
           role: "assistant",
+          id: stream.messageId ?? undefined, // enables thumbs feedback
           content: stream.text,
           citations: stream.citations,
           is_flagged: !!stream.flagged,

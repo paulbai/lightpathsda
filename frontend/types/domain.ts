@@ -19,6 +19,7 @@ export interface ChatMessage {
   content: string;
   citations?: Citation[];
   is_flagged?: boolean;
+  rating?: "up" | "down" | null;
 }
 
 export interface ChatResponse {

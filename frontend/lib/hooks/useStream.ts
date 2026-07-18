@@ -22,12 +22,14 @@ export function useStream() {
   const [flagged, setFlagged] = useState<FlaggedEvent | null>(null);
   const [status, setStatus] = useState<StreamStatus>("idle");
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [messageId, setMessageId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const reset = useCallback(() => {
     setText("");
     setCitations([]);
     setFlagged(null);
+    setMessageId(null);
     setStatus("idle");
   }, []);
 
@@ -89,6 +91,9 @@ export function useStream() {
                 setFlagged({ flag_type: evt.flag_type as string, value: String(evt.value ?? "") });
                 setText(String(evt.value ?? ""));
                 break;
+              case "saved":
+                if (typeof evt.message_id === "string") setMessageId(evt.message_id);
+                break;
               case "done":
                 setStatus("done");
                 break;
@@ -103,5 +108,5 @@ export function useStream() {
     [],
   );
 
-  return { text, citations, flagged, status, sessionId, start, stop, reset };
+  return { text, citations, flagged, status, sessionId, messageId, start, stop, reset };
 }

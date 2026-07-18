@@ -27,10 +27,15 @@ export default function SabbathSchoolPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <PageHeader
-        title="Sabbath School Assistant"
-        subtitle="A complete, citation-backed lesson package in seconds"
-      />
+      <div className="flex items-end justify-between gap-3">
+        <PageHeader
+          title="Sabbath School Assistant"
+          subtitle="A complete, citation-backed lesson package in seconds"
+        />
+        <a href="/saved" className="no-print shrink-0 text-sm font-medium text-brand-muted transition hover:text-brand-navy">
+          Saved →
+        </a>
+      </div>
 
       <div className="no-print">
         <SabbathForm onGenerate={handleGenerate} loading={loading} />

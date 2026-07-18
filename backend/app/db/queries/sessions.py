@@ -75,6 +75,24 @@ def add_message(
     return result.data[0]
 
 
+def set_message_rating(device_id: str, message_id: str, rating: str) -> Optional[dict]:
+    """Rate an assistant message — only if it belongs to this device's session."""
+    sb = get_supabase()
+    found = (
+        sb.table("chat_messages").select("*").eq("id", message_id).limit(1).execute()
+    ).data or []
+    if not found:
+        return None
+    message = found[0]
+    if get_session(device_id, message["session_id"]) is None:
+        return None  # not this device's message
+    result = (
+        sb.table("chat_messages").update({"rating": rating}).eq("id", message_id).execute()
+    )
+    data = result.data or []
+    return data[0] if data else None
+
+
 def get_history(device_id: str, session_id: str) -> list[dict]:
     """Return all messages for a session the device owns (GET /chat/history)."""
     if get_session(device_id, session_id) is None:
