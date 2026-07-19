@@ -1,0 +1,9 @@
+# Root requirements — used ONLY by the Vercel Python function (api/index.py),
+# which runs the backend in LOCAL_MODE. Heavy production deps (torch, weasyprint,
+# pinecone, anthropic, ...) live in backend/requirements.txt and are lazy-imported,
+# so they are not needed here.
+fastapi==0.115.*
+pydantic==2.*
+pydantic-settings==2.*
+python-dotenv==1.*
+slowapi==0.1.*

@@ -1,0 +1,10 @@
+# Backend (api/index.py) Vercel project — upload only what the function needs.
+frontend
+corpus
+backend/venv
+backend/tests
+backend/scripts
+backend/requirements.txt
+backend/requirements-local.txt
+.github
+README.md

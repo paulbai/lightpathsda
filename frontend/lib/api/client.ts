@@ -5,12 +5,17 @@
 // device header is attached in exactly one place.
 import { getDeviceId } from "@/lib/device/identity";
 
-// API base. When NEXT_PUBLIC_API_URL is unset (local dev), derive it from the
-// page's own hostname so the app works from another device on the same WiFi
-// (e.g. a phone opening http://192.168.x.x:3000 talks to :8000 on the Mac).
+// API base resolution:
+//  1. NEXT_PUBLIC_API_URL, when explicitly set.
+//  2. On HTTPS (production/Vercel): same-origin — /api/v1/* is rewritten to
+//     the backend by frontend/vercel.json, so no CORS and no extra config.
+//  3. On HTTP (local dev / phone on the same WiFi): <this hostname>:8000.
 function apiBase(): string {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
-  if (typeof window !== "undefined") return `http://${window.location.hostname}:8000`;
+  if (typeof window !== "undefined") {
+    if (window.location.protocol === "https:") return "";
+    return `http://${window.location.hostname}:8000`;
+  }
   return "http://localhost:8000";
 }
 

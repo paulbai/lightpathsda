@@ -4,7 +4,11 @@ import { inter, lora } from "@/app/fonts";
 import { Providers } from "@/components/providers/Providers";
 import "@/styles/globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 const DESCRIPTION =
   "Scripture-grounded answers, the Bible offline, and your Sabbath companion. No account needed.";
 
