@@ -31,3 +31,4 @@ corpus/fundamentals/*
 
 # -- Vercel CLI link state --------------------------------------------------
 .vercel/
+.vercel
