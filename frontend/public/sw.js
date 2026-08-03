@@ -1,23 +1,29 @@
 /*
-  LightPath SDA — service worker (Technical Architecture §5.6, §14).
-  App shell + static assets cached for low-bandwidth resilience. Chat requires a
-  live connection and is never cached. Calendar uses stale-while-revalidate.
-*/
-const CACHE = "lightpath-v2";
-const SHELL = ["/", "/calendar"];
+  LightPath SDA — service worker (v3).
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
+  Strategy (deploy-safe):
+  * Navigations (HTML): NETWORK-FIRST, falling back to cache only when
+    offline. Never serve a stale shell when the network is available — a
+    cached shell can reference build chunks that no longer exist after a
+    redeploy (this caused white-screen "Application error" crashes in v2).
+  * Immutable/versioned assets (_next/static, fonts, icons, Bible JSON):
+    cache-first — safe because filenames are hashed or content-stable.
+  * Calendar API: stale-while-revalidate (24h-ish freshness is fine).
+  * Chat/API: untouched — always network.
+*/
+const CACHE = "lightpath-v3";
+
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))),
-    ),
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -26,19 +32,19 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // Never cache chat / streaming or cross-origin API calls.
+  // Never intercept chat / streaming.
   if (url.pathname.includes("/chat")) return;
 
-  // Bible books (any edition): cache-first — once opened, a book reads offline.
-  if (url.pathname.startsWith("/bible/kjv/") || url.pathname.startsWith("/bible/web/")) {
+  // Pages: network-first; cached copy only as an offline fallback.
+  if (request.mode === "navigate") {
     event.respondWith(
-      caches.open(CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-        const res = await fetch(request);
-        if (res.ok) cache.put(request, res.clone());
-        return res;
-      }),
+      fetch(request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(request).then((cached) => cached || caches.match("/"))),
     );
     return;
   }
@@ -60,10 +66,24 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Same-origin static assets: cache-first.
-  if (url.origin === self.location.origin) {
+  // Immutable same-origin assets: cache-first.
+  const isImmutable =
+    url.origin === self.location.origin &&
+    (url.pathname.startsWith("/_next/static/") ||
+      url.pathname.startsWith("/fonts/") ||
+      url.pathname.startsWith("/icons/") ||
+      url.pathname.startsWith("/bible/kjv/") ||
+      url.pathname.startsWith("/bible/web/"));
+
+  if (isImmutable) {
     event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request)),
+      caches.open(CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res.ok) cache.put(request, res.clone());
+        return res;
+      }),
     );
   }
 });
