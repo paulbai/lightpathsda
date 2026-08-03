@@ -15,21 +15,27 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // "Lamplit Night" theme — values live in CSS variables (globals.css)
+        // so the whole app re-skins at the token layer. Semantics on dark:
+        //   navy  -> ink (primary text / light pills)
+        //   slate -> body text          muted -> secondary text
+        //   gold  -> the lamp glow      cream -> deep (text on light pills)
         brand: {
-          navy: "#1B2A4A", // Primary
-          gold: "#C9A84C", // Accent — lamp imagery (Psalm 119:105)
-          cream: "#F8F4ED", // Background
-          slate: "#4A5568", // Body text
-          muted: "#8A94A6", // Secondary text
+          navy: "var(--ink)",
+          gold: "var(--gold)",
+          cream: "var(--deep)",
+          slate: "var(--body)",
+          muted: "var(--muted)",
         },
+        // Category colours, lifted for dark backgrounds.
         category: {
-          prayer: "#2563EB",
-          youth: "#EA580C",
-          mission: "#16A34A",
-          health: "#0D9488",
-          stewardship: "#CA8A04",
-          family: "#7C3AED",
-          education: "#DC2626",
+          prayer: "#5B8DEF",
+          youth: "#F58A4B",
+          mission: "#4BC37B",
+          health: "#3BBFB2",
+          stewardship: "#E0B14C",
+          family: "#A78BFA",
+          education: "#F07178",
         },
       },
       fontFamily: {
@@ -44,13 +50,13 @@ const config: Config = {
         "3xl": "2.25rem",
       },
       boxShadow: {
-        // Soft, layered shadows for the frosted-glass / soft-UI treatment.
-        glass: "0 8px 32px -8px rgba(27, 42, 74, 0.18)",
-        "glass-lg": "0 20px 50px -12px rgba(27, 42, 74, 0.28)",
-        // Neumorphic press (subtle inner highlight + shadow).
-        soft: "0 6px 16px -6px rgba(27,42,74,0.20), inset 0 1px 0 rgba(255,255,255,0.55)",
-        "soft-inset":
-          "inset 2px 2px 6px rgba(27,42,74,0.12), inset -2px -2px 6px rgba(255,255,255,0.7)",
+        // Night shadows: deep ambient dark + a hairline of moonlight on top.
+        glass: "0 10px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.06)",
+        "glass-lg": "0 24px 60px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255,255,255,0.07)",
+        soft: "0 6px 18px -8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08)",
+        "soft-inset": "inset 0 2px 8px rgba(0,0,0,0.5)",
+        // The lamp: warm gold halo for primary actions / active states.
+        lamp: "0 0 18px rgba(229,186,94,0.4), 0 6px 20px -6px rgba(229,186,94,0.35)",
       },
       backdropBlur: {
         xs: "2px",

@@ -8,18 +8,19 @@ interface Tile {
   icon: IconName;
   label: string;
   desc: string;
+  badge?: string; // little gold count chip, like a lantern tag
 }
 
 const TILES: Tile[] = [
-  { href: "/bible", icon: "bible", label: "The Bible", desc: "KJV · reads offline" },
+  { href: "/bible", icon: "bible", label: "The Bible", desc: "KJV & WEB · reads offline", badge: "66" },
   { href: "/chat", icon: "chat", label: "Ask", desc: "Cited answers from Scripture" },
   { href: "/sabbath-school", icon: "book", label: "Sabbath School", desc: "This week's lesson, prepared" },
   { href: "/sermon", icon: "scroll", label: "Sermon Builder", desc: "A framework in minutes" },
-  { href: "/onboarding", icon: "path", label: "New Believer Path", desc: "Nine gentle stages" },
-  { href: "/study-plan", icon: "check", label: "Study Plans", desc: "Topics, week by week" },
-  { href: "/library", icon: "library", label: "Library", desc: "Beliefs, EGW, Manual" },
+  { href: "/onboarding", icon: "path", label: "New Believer Path", desc: "Nine gentle stages", badge: "9" },
+  { href: "/study-plan", icon: "check", label: "Study Plans", desc: "Topics, week by week", badge: "8" },
+  { href: "/library", icon: "library", label: "Library", desc: "Beliefs, EGW, Manual", badge: "28" },
   { href: "/prayer", icon: "prayer", label: "Prayer", desc: "Requests & answers" },
-  { href: "/calendar", icon: "calendar", label: "Calendar", desc: "GC special days 2026" },
+  { href: "/calendar", icon: "calendar", label: "Calendar", desc: "GC special days 2026", badge: "56" },
   { href: "/journal", icon: "journal", label: "Journal", desc: "Private reflections" },
 ];
 
@@ -32,11 +33,16 @@ function TileInner({ tile }: { tile: Tile }) {
       }`}
     >
       <span
-        className={`flex h-10 w-10 items-center justify-center rounded-2xl shadow-soft ${
+        className={`relative flex h-10 w-10 items-center justify-center rounded-2xl shadow-soft ${
           disabled ? "bg-brand-muted/15 text-brand-muted" : "bg-brand-gold/20 text-brand-gold"
         }`}
       >
         <Icon name={tile.icon} size={20} />
+        {tile.badge && (
+          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#17223a] shadow-lamp">
+            {tile.badge}
+          </span>
+        )}
       </span>
       <div>
         <p className="text-[15px] font-semibold leading-tight text-brand-navy">{tile.label}</p>

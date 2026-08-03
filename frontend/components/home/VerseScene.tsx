@@ -91,7 +91,7 @@ export function VerseScene({ displayName }: { displayName: string }) {
         touchX.current = null;
         if (Math.abs(dx) > SWIPE_PX) go(dx < 0 ? 1 : -1);
       }}
-      className="group relative min-h-[340px] select-none overflow-hidden rounded-[2rem] shadow-glass-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60 sm:min-h-[360px]"
+      className="group relative min-h-[340px] select-none overflow-hidden rounded-[2rem] border border-white/10 shadow-glass-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-gold/60 sm:min-h-[360px]"
       style={{
         background:
           "linear-gradient(180deg, #131f38 0%, #1B2A4A 30%, #3d3f66 52%, #8a6a5c 70%, #c98d52 82%, #e8b878 100%)",
@@ -125,7 +125,7 @@ export function VerseScene({ displayName }: { displayName: string }) {
         style={{ animationDelay: "-13s" }}
       />
 
-      {/* Mountain silhouettes */}
+      {/* Mountain silhouettes + the lamplit path (Psalm 119:105) */}
       <svg
         aria-hidden="true"
         viewBox="0 0 400 120"
@@ -135,7 +135,23 @@ export function VerseScene({ displayName }: { displayName: string }) {
         <path d="M0 120 L0 74 L70 30 L128 68 L190 22 L258 70 L316 40 L400 84 L400 120 Z" fill="#1B2A4A" opacity="0.55" />
         <path d="M0 120 L0 92 L90 52 L160 88 L240 46 L320 90 L400 62 L400 120 Z" fill="#16223c" opacity="0.8" />
         <path d="M0 120 L0 104 L110 74 L210 102 L300 72 L400 100 L400 120 Z" fill="#111a2f" />
+        {/* A winding trail of lamplight climbing the ridge, ending in a lantern */}
+        <path
+          d="M30 118 C 64 112, 58 98, 92 90 S 138 76, 152 64 S 172 50, 186 44"
+          fill="none"
+          stroke="#f0cd7d"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeDasharray="0.2 5.5"
+          opacity="0.85"
+        />
+        <circle cx="189" cy="42" r="5.5" fill="rgba(240,205,125,0.22)" className="animate-lantern" />
+        <circle cx="189" cy="42" r="1.8" fill="#ffe9b0" className="animate-lantern" />
       </svg>
+
+      {/* Fireflies wandering the scene */}
+      <span aria-hidden="true" className="animate-firefly-a absolute left-[22%] top-[62%] h-[4px] w-[4px] rounded-full bg-[#f2d489] shadow-[0_0_10px_2px_rgba(229,186,94,0.6)]" />
+      <span aria-hidden="true" className="animate-firefly-b absolute left-[72%] top-[48%] h-[3px] w-[3px] rounded-full bg-[#f2d489] shadow-[0_0_8px_2px_rgba(229,186,94,0.5)]" />
 
       {/* Greeting row */}
       <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5">

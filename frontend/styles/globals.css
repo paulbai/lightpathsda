@@ -3,31 +3,33 @@
 @tailwind utilities;
 
 /*
-  LightPath SDA — global styles.
-  Frosted-glass / soft-UI treatment on the documented navy/gold/cream brand,
-  performance-tuned for low-end Android / 3G (Technical Architecture §14):
-  backdrop-blur is OPT-IN via @supports with an opaque fallback, so devices
-  that can't blur cheaply still get a clean, solid surface.
+  LightPath SDA — "The Lamplit Night".
+  The whole app lives inside the night the lamp was made for (Psalm 119:105):
+  a deep starlit canvas, dark glass surfaces edged with moonlight, and one
+  warm accent — lamplight gold. Performance-tuned for low-end Android:
+  gradients + transform/opacity animation only; backdrop-blur is opt-in.
 */
 
 :root {
-  --brand-navy: #1b2a4a;
-  --brand-gold: #c9a84c;
-  --brand-cream: #f8f4ed;
-  --brand-slate: #4a5568;
-  --brand-muted: #8a94a6;
+  /* Semantic tokens (consumed by tailwind's brand.* colors) */
+  --ink: #edf1f9;    /* headings & primary text — moonlit ink */
+  --body: #b6c0d4;   /* body text */
+  --muted: #7e88a0;  /* secondary text */
+  --gold: #e5ba5e;   /* the lamp */
+  --deep: #101830;   /* text on light/gold pills */
 
-  /* Glass surface: opaque-ish fallback by default. */
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.6);
-  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+  --canvas-0: #090f1e; /* night sky, zenith */
+  --canvas-1: #0d1526; /* night sky, low */
+
+  --glass-bg: rgba(21, 29, 47, 0.78);
+  --glass-bg-strong: rgba(16, 23, 39, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.08);
 }
 
-/* Only the browsers that support cheap GPU blur get the translucent version. */
 @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
   :root {
-    --glass-bg: rgba(248, 244, 237, 0.55);
-    --glass-bg-strong: rgba(248, 244, 237, 0.7);
+    --glass-bg: rgba(21, 29, 47, 0.6);
+    --glass-bg-strong: rgba(16, 23, 39, 0.78);
   }
 }
 
@@ -36,9 +38,7 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  /* Hard guarantee: the page NEVER scrolls horizontally, on any engine.
-     (Wide content must scroll inside its own overflow-x-auto container.)
-     `clip` avoids creating a scroll container; `hidden` is the fallback. */
+  /* Hard guarantee: the page NEVER scrolls horizontally, on any engine. */
   html,
   body {
     overflow-x: hidden;
@@ -47,80 +47,127 @@
   }
 
   body {
-    color: var(--brand-slate);
+    color: var(--body);
     font-feature-settings: "cv11", "ss01";
     min-height: 100dvh;
-    /* Calm, serene gradient in brand tones — airy like the references,
-       but cream/gold/sage rather than a music-app green/blue. */
-    background:
-      radial-gradient(120% 80% at 100% 0%, rgba(201, 168, 76, 0.16), transparent 55%),
-      radial-gradient(120% 90% at 0% 100%, rgba(13, 148, 136, 0.1), transparent 50%),
-      linear-gradient(160deg, #fcf9f3 0%, #f4efe4 45%, #eef2ec 100%);
+    background-color: var(--canvas-0);
+    /* The night: a warm lamp-glow rising from the depths, cool moonlight
+       above, stars pin-pricked into the zenith. */
+    background-image:
+      radial-gradient(110% 65% at 50% 112%, rgba(201, 141, 82, 0.22), transparent 60%),
+      radial-gradient(80% 55% at 85% -8%, rgba(91, 110, 176, 0.16), transparent 55%),
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.5), transparent 100%),
+      radial-gradient(1px 1px at 38% 9%, rgba(255,255,255,0.4), transparent 100%),
+      radial-gradient(1.5px 1.5px at 64% 22%, rgba(255,255,255,0.35), transparent 100%),
+      radial-gradient(1px 1px at 88% 14%, rgba(255,255,255,0.45), transparent 100%),
+      radial-gradient(1px 1px at 76% 38%, rgba(255,255,255,0.25), transparent 100%),
+      radial-gradient(1.5px 1.5px at 22% 44%, rgba(255,255,255,0.2), transparent 100%),
+      linear-gradient(180deg, var(--canvas-0) 0%, var(--canvas-1) 100%);
     background-attachment: fixed;
+  }
+
+  /* Two fireflies drifting in the ambience (pure transform/opacity). */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f2d489;
+    box-shadow: 0 0 12px 3px rgba(229, 186, 94, 0.55);
+    pointer-events: none;
+    opacity: 0;
+  }
+  body::before {
+    left: 12%;
+    top: 68%;
+    animation: firefly-a 16s ease-in-out infinite;
+  }
+  body::after {
+    left: 82%;
+    top: 42%;
+    animation: firefly-b 21s ease-in-out infinite 4s;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-lora), Georgia, serif;
-    color: var(--brand-navy);
+    color: var(--ink);
     letter-spacing: -0.01em;
   }
 
   ::selection {
-    background: rgba(201, 168, 76, 0.28);
+    background: rgba(229, 186, 94, 0.35);
   }
 }
 
 @layer components {
-  /* Frosted card. Blur applied only where supported (see @supports above). */
+  /* Dark glass card, edged with a hairline of moonlight. */
   .glass {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    box-shadow: 0 8px 32px -8px rgba(27, 42, 74, 0.18);
+    box-shadow: 0 10px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
-    .glass {
-      -webkit-backdrop-filter: blur(14px) saturate(135%);
-      backdrop-filter: blur(14px) saturate(135%);
-    }
-    .glass-strong {
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      backdrop-filter: blur(22px) saturate(140%);
-    }
-  }
-
   .glass-strong {
     background: var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
-    box-shadow: 0 20px 50px -12px rgba(27, 42, 74, 0.28);
+    box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+    .glass {
+      -webkit-backdrop-filter: blur(14px) saturate(120%);
+      backdrop-filter: blur(14px) saturate(120%);
+    }
+    .glass-strong {
+      -webkit-backdrop-filter: blur(22px) saturate(125%);
+      backdrop-filter: blur(22px) saturate(125%);
+    }
   }
 
-  /* Soft-UI control: tactile, rounded, with a gentle inner highlight. */
+  /* Raised night control. */
   .btn-soft {
-    background: linear-gradient(180deg, #ffffff 0%, #f1ece1 100%);
-    box-shadow:
-      0 6px 16px -6px rgba(27, 42, 74, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    background: linear-gradient(180deg, #253048 0%, #1a2338 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--ink);
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .btn-soft:active {
     transform: translateY(1px);
-    box-shadow: inset 2px 2px 6px rgba(27, 42, 74, 0.16);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
   }
 
-  /* Primary action — gold lamp accent. */
+  /* Primary action — the lamp itself. Warm, glowing, unmistakable. */
   .btn-gold {
-    background: linear-gradient(180deg, #d8ba63 0%, #c9a84c 100%);
-    color: var(--brand-navy);
-    box-shadow: 0 10px 24px -8px rgba(201, 168, 76, 0.6);
+    background: linear-gradient(180deg, #f0cd7d 0%, #dfa940 100%);
+    color: #17223a;
+    box-shadow: 0 0 18px rgba(229, 186, 94, 0.35), 0 8px 24px -8px rgba(229, 186, 94, 0.45);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .btn-gold:active {
     transform: translateY(1px);
+    box-shadow: 0 0 10px rgba(229, 186, 94, 0.3);
+  }
+
+  /* Form field on the night surface. */
+  .field-surface {
+    background: rgba(9, 14, 28, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ink);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+  .field-surface::placeholder {
+    color: var(--muted);
+  }
+  .field-surface:focus {
+    outline: none;
+    border-color: rgba(229, 186, 94, 0.55);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(229, 186, 94, 0.18);
   }
 
   .text-muted {
-    color: var(--brand-muted);
+    color: var(--muted);
   }
 }
 
@@ -145,22 +192,48 @@
   from { width: 0%; }
   to { width: 100%; }
 }
+@keyframes firefly-a {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 0.9; }
+  50% { opacity: 0.5; transform: translate(38px, -46px); }
+  80% { opacity: 0.85; }
+  99% { transform: translate(-16px, -84px); }
+}
+@keyframes firefly-b {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.8; }
+  55% { opacity: 0.4; transform: translate(-42px, 34px); }
+  85% { opacity: 0.7; }
+  99% { transform: translate(20px, 66px); }
+}
+@keyframes lantern-pulse {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
 
 .animate-twinkle { animation: twinkle 3.5s ease-in-out infinite; }
 .animate-sun { animation: sun-breathe 9s ease-in-out infinite; }
 .animate-cloud { animation: cloud-drift 26s ease-in-out infinite alternate; }
 .animate-verse-in { animation: verse-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .animate-verse-progress { animation: verse-progress linear both; }
+.animate-lantern { animation: lantern-pulse 3s ease-in-out infinite; }
+.animate-firefly-a { animation: firefly-a 14s ease-in-out infinite; }
+.animate-firefly-b { animation: firefly-b 18s ease-in-out infinite 3s; }
 
 /* Hide scrollbars on horizontal snap strips (still scrollable). */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Print / Save-as-PDF: strip the app chrome, keep only the content.
-   The browser's "Save as PDF" then produces a clean lesson/sermon handout —
-   a zero-dependency export for low-end devices. (Server-side WeasyPrint is the
-   documented production upgrade — Technical Architecture §2.6.) */
+/* Print / Save-as-PDF: return to daylight — lessons, sermons, and the
+   certificate print on white with dark ink. */
 @media print {
+  :root {
+    --ink: #1b2a4a;
+    --body: #4a5568;
+    --muted: #8a94a6;
+    --gold: #a8862f;
+    --deep: #f8f4ed;
+  }
   aside,
   nav,
   .no-print {
@@ -168,6 +241,10 @@
   }
   body {
     background: #fff !important;
+  }
+  body::before,
+  body::after {
+    display: none !important;
   }
   main {
     padding: 0 !important;
@@ -179,6 +256,11 @@
     background: #fff !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+  }
+  .field-surface {
+    background: #fff !important;
+    border: 1px solid #d8d2c4 !important;
+    box-shadow: none !important;
   }
 }
 

@@ -81,7 +81,7 @@ export default function PrayerPage() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Add a prayer request…"
-            className="min-w-0 flex-1 rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+            className="min-w-0 flex-1 rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
           />
           <button
             type="submit"
@@ -95,7 +95,7 @@ export default function PrayerPage() {
       </GlassCard>
 
       {ready && active.length === 0 && answered.length === 0 && (
-        <p className="rounded-2xl bg-white/40 px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-2xl bg-white/5 px-4 py-8 text-center text-sm text-muted">
           “Casting all your care upon him; for he careth for you.” — 1 Peter 5:7
         </p>
       )}

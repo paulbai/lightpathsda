@@ -110,7 +110,7 @@ export function ChatWindow() {
         <div className="mb-2 flex justify-end">
           <button
             onClick={newConversation}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-brand-muted transition hover:bg-white/50 hover:text-brand-navy"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-brand-muted transition hover:bg-white/10 hover:text-brand-navy"
           >
             <Icon name="chat" size={14} />
             New conversation

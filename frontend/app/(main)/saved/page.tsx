@@ -73,7 +73,7 @@ export default function SavedPage() {
       <PageHeader title="Saved" subtitle="Lesson packages and sermons kept on this device" />
 
       {empty && (
-        <p className="rounded-2xl bg-white/40 px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-2xl bg-white/5 px-4 py-8 text-center text-sm text-muted">
           Nothing saved yet. Generate a lesson or sermon, then tap “Save”.
         </p>
       )}

@@ -55,7 +55,7 @@ export default function WelcomeScreen({ onDone }: { onDone?: () => void }) {
             placeholder="e.g. Sister Mary, Pastor Kofi"
             autoComplete="name"
             enterKeyHint="go"
-            className="w-full rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-center text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+            className="w-full rounded-2xl field-surface px-4 py-3 text-center text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
           />
 
           <button

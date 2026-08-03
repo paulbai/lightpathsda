@@ -40,11 +40,11 @@ function SectionCard({
         {editable && (
           <div className="no-print flex shrink-0 items-center gap-0.5 text-brand-muted">
             <button aria-label="Move up" disabled={isFirst} onClick={() => onMove(-1)}
-              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/50 disabled:opacity-30">
+              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 disabled:opacity-30">
               <Icon name="chevron-left" size={14} className="rotate-90" />
             </button>
             <button aria-label="Move down" disabled={isLast} onClick={() => onMove(1)}
-              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/50 disabled:opacity-30">
+              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 disabled:opacity-30">
               <Icon name="chevron-right" size={14} className="rotate-90" />
             </button>
             <button aria-label={editing ? "Done editing" : "Edit section"}
@@ -53,11 +53,11 @@ function SectionCard({
                 else setDraft(section.content);
                 setEditing(!editing);
               }}
-              className={`flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/50 ${editing ? "text-category-mission" : ""}`}>
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 ${editing ? "text-category-mission" : ""}`}>
               <Icon name={editing ? "check" : "scroll"} size={14} />
             </button>
             <button aria-label="Delete section" onClick={onDelete}
-              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/50 hover:text-category-education">
+              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 hover:text-category-education">
               <Icon name="close" size={14} />
             </button>
           </div>
@@ -68,7 +68,7 @@ function SectionCard({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           rows={Math.min(14, Math.max(4, draft.split("\n").length + 1))}
-          className="w-full rounded-2xl border border-white/60 bg-white/70 p-3 text-[14px] leading-relaxed text-brand-navy shadow-soft-inset outline-none focus:ring-2 focus:ring-brand-gold/50"
+          className="w-full rounded-2xl field-surface p-3 text-[14px] leading-relaxed text-brand-navy shadow-soft-inset outline-none focus:ring-2 focus:ring-brand-gold/50"
         />
       ) : (
         <RichText text={section.content} />

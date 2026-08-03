@@ -94,7 +94,7 @@ export default function CertificatePage() {
         </Link>
       </div>
 
-      <p className="no-print rounded-2xl bg-white/40 px-4 py-3 text-center text-xs text-muted">
+      <p className="no-print rounded-2xl bg-white/5 px-4 py-3 text-center text-xs text-muted">
         Take this to your local pastor — they&apos;ll be delighted, and can walk
         with you toward baptism.
       </p>

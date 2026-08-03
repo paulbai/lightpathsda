@@ -12,7 +12,7 @@ import type { Citation } from "@/types/domain";
 
 const CONFIDENCE_STYLE: Record<string, string> = {
   high: "bg-category-mission/15 text-category-mission",
-  medium: "bg-brand-gold/20 text-[#9a7d2e]",
+  medium: "bg-brand-gold/20 text-[#eccd7c]",
   partial: "bg-brand-muted/20 text-brand-slate",
 };
 
@@ -27,7 +27,7 @@ export function ChainOfEvidence({
   if (!citations || citations.length === 0) return null;
 
   return (
-    <div className="mt-3 rounded-2xl border border-white/50 bg-white/40">
+    <div className="mt-3 rounded-2xl border border-white/10 bg-white/5">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -47,9 +47,9 @@ export function ChainOfEvidence({
       {open && (
         <ul className="space-y-2 px-3 pb-3">
           {citations.map((c) => (
-            <li key={c.marker} className="rounded-xl bg-white/60 p-3">
+            <li key={c.marker} className="rounded-xl bg-white/10 p-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold/25 px-1 text-[11px] font-semibold text-[#9a7d2e]">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold/25 px-1 text-[11px] font-semibold text-[#eccd7c]">
                   {c.marker}
                 </span>
                 <span className="rounded-full bg-brand-navy/10 px-2 py-0.5 text-[11px] font-medium text-brand-navy">

@@ -88,7 +88,7 @@ export default function JournalPage() {
             onChange={(e) => setDraft(e.target.value)}
             rows={3}
             placeholder="What is God teaching you today?"
-            className="w-full resize-none rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+            className="w-full resize-none rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
           />
           <div className="mt-2 flex justify-end">
             <button
@@ -104,7 +104,7 @@ export default function JournalPage() {
       </GlassCard>
 
       {ready && entries.length === 0 && (
-        <p className="rounded-2xl bg-white/40 px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-2xl bg-white/5 px-4 py-8 text-center text-sm text-muted">
           Your reflections will appear here. They never leave this device.
         </p>
       )}

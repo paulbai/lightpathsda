@@ -94,7 +94,7 @@ export default function OnboardingPage() {
         })}
       </ol>
 
-      <p className="rounded-2xl bg-white/40 px-4 py-3 text-center text-xs text-muted">
+      <p className="rounded-2xl bg-white/5 px-4 py-3 text-center text-xs text-muted">
         A study aid, not a replacement for pastoral guidance — your local pastor
         is the best companion for this journey.
       </p>

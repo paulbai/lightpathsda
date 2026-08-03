@@ -41,7 +41,7 @@ export function Sidebar() {
               className={`group flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] transition ${
                 active
                   ? "glass font-semibold text-brand-navy shadow-glass"
-                  : "text-brand-slate hover:bg-white/40"
+                  : "text-brand-slate hover:bg-white/10"
               }`}
             >
               <span className={active ? "text-brand-gold" : "text-brand-muted"}>

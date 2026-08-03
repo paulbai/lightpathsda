@@ -32,7 +32,7 @@ export function SabbathForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. The Sabbath, Righteousness by Faith"
-            className="w-full rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+            className="w-full rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
           />
         </div>
         <div>
@@ -43,7 +43,7 @@ export function SabbathForm({
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
             placeholder="e.g. Worship, The Great Controversy"
-            className="w-full rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+            className="w-full rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
           />
         </div>
         <button

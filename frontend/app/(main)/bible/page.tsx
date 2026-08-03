@@ -97,7 +97,7 @@ export default function BiblePage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Find a book…"
-        className="w-full rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+        className="w-full rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
       />
 
       {testaments.map(({ key, label }) => {

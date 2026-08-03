@@ -57,7 +57,7 @@ export default function LibraryPage() {
             Official wording ↗
           </a>
         </div>
-        <GlassCard className="divide-y divide-white/50 overflow-hidden p-1.5">
+        <GlassCard className="divide-y divide-white/10 overflow-hidden p-1.5">
           {BELIEFS.map((belief) => {
             const open = openBelief === belief.n;
             return (
@@ -65,9 +65,9 @@ export default function LibraryPage() {
                 <button
                   onClick={() => setOpenBelief(open ? null : belief.n)}
                   aria-expanded={open}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-white/40"
+                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-white/10"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-gold/20 text-[11px] font-bold text-[#9a7d2e]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-gold/20 text-[11px] font-bold text-[#eccd7c]">
                     {belief.n}
                   </span>
                   <span className="flex-1 text-[14px] font-semibold text-brand-navy">

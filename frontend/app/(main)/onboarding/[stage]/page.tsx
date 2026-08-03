@@ -82,7 +82,7 @@ export default function StagePage() {
             <p className="font-display text-[14.5px] italic leading-relaxed text-brand-slate">
               “{verse.text}”
             </p>
-            <cite className="mt-1 block text-xs font-semibold not-italic text-[#9a7d2e]">
+            <cite className="mt-1 block text-xs font-semibold not-italic text-[#eccd7c]">
               {verse.ref} · KJV
             </cite>
           </blockquote>
@@ -109,7 +109,7 @@ export default function StagePage() {
               }
               rows={2}
               placeholder="Your thoughts… (optional)"
-              className="w-full resize-none rounded-2xl border border-white/60 bg-white/70 px-3.5 py-2.5 text-[14px] text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+              className="w-full resize-none rounded-2xl field-surface px-3.5 py-2.5 text-[14px] text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
             />
           </div>
         ))}

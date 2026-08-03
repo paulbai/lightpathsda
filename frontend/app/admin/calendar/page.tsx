@@ -18,7 +18,7 @@ const EMPTY = {
 };
 
 const inputCls =
-  "w-full rounded-xl border border-white/60 bg-white/80 px-3 py-2 text-sm text-brand-navy outline-none focus:ring-2 focus:ring-brand-gold/50";
+  "w-full rounded-xl field-surface px-3 py-2 text-sm text-brand-navy outline-none focus:ring-2 focus:ring-brand-gold/50";
 
 export default function AdminCalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);

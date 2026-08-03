@@ -17,7 +17,7 @@ export function EventCard({ event }: { event: CalendarEvent }) {
   return (
     <div className="glass flex items-center gap-3 rounded-3xl p-3">
       {/* Date pill */}
-      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-white/60 shadow-soft">
+      <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10 shadow-soft">
         <span className="text-[10px] font-semibold tracking-wide text-brand-muted">
           {MONTHS_SHORT[start.getMonth()]}
         </span>
@@ -32,7 +32,7 @@ export function EventCard({ event }: { event: CalendarEvent }) {
           <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`} aria-hidden="true" />
           <span className="text-xs text-muted">{formatEventDate(event.event_date_start, event.event_date_end)}</span>
           {event.is_offering && (
-            <span className="rounded-full bg-brand-gold/20 px-2 py-0.5 text-[10px] font-semibold text-[#9a7d2e]">
+            <span className="rounded-full bg-brand-gold/20 px-2 py-0.5 text-[10px] font-semibold text-[#eccd7c]">
               Offering
             </span>
           )}
@@ -54,7 +54,7 @@ export function EventCard({ event }: { event: CalendarEvent }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open on adventist.org"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-brand-muted transition hover:bg-white/50"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-brand-muted transition hover:bg-white/10"
           >
             <Icon name="info" size={18} />
           </a>

@@ -11,7 +11,7 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
     <span
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
-      className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-brand-gold to-[#a8862f] font-display font-semibold text-brand-navy shadow-glass ring-2 ring-white/60"
+      className="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-brand-gold to-[#a8862f] font-display font-semibold text-brand-navy shadow-glass ring-2 ring-white/20"
     >
       {initials(name)}
     </span>

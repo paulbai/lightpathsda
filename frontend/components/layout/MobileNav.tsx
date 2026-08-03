@@ -26,7 +26,7 @@ export function MobileNav() {
             >
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
-                  active ? "bg-brand-gold/20 text-brand-gold shadow-soft" : ""
+                  active ? "bg-brand-gold/25 text-brand-gold shadow-lamp" : ""
                 }`}
               >
                 <Icon name={item.icon} size={20} />

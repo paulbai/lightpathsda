@@ -44,7 +44,7 @@ export default function StudyPlanPage() {
                 <h2 className="font-display text-lg leading-snug text-brand-navy">
                   {track.title}
                 </h2>
-                <span className="shrink-0 rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-xs font-semibold text-[#9a7d2e]">
+                <span className="shrink-0 rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-xs font-semibold text-[#eccd7c]">
                   {track.duration_weeks} wks
                 </span>
               </div>
@@ -66,7 +66,7 @@ export default function StudyPlanPage() {
         </div>
       )}
 
-      <p className="flex items-center justify-center gap-1.5 rounded-2xl bg-white/40 px-4 py-3 text-center text-xs text-muted">
+      <p className="flex items-center justify-center gap-1.5 rounded-2xl bg-white/5 px-4 py-3 text-center text-xs text-muted">
         <Icon name="info" size={14} />
         Daily reading sessions and progress tracking arrive in Phase 3.
       </p>

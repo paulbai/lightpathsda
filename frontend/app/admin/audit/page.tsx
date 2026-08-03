@@ -76,7 +76,7 @@ export default function AdminAuditPage() {
                 value={notes[entry.id] ?? ""}
                 onChange={(e) => setNotes((n) => ({ ...n, [entry.id]: e.target.value }))}
                 placeholder="Review note (optional)"
-                className="min-w-0 flex-1 rounded-xl border border-white/60 bg-white/80 px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-brand-gold/50"
+                className="min-w-0 flex-1 rounded-xl field-surface px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-brand-gold/50"
               />
               <button onClick={() => resolve(entry.id, "resolved")} className="btn-gold rounded-xl px-3.5 py-1.5 text-sm font-semibold">
                 Resolve
