@@ -1,5 +1,7 @@
 "use client";
-// components/sermon/SermonForm.tsx — sermon inputs (PRD §5.5.2).
+// components/sermon/SermonForm.tsx — flexible sermon inputs.
+// Bring a topic, a passage, some context — or all three. At least one is
+// required; the AI drafts a framework the preacher builds on.
 import { useState } from "react";
 
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -21,57 +23,86 @@ const LENGTHS: { value: SermonLength; label: string }[] = [
 ];
 
 const inputCls =
-  "w-full rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50";
+  "w-full rounded-2xl field-surface px-4 py-3 text-brand-navy placeholder:text-muted";
+
+export interface SermonInput {
+  topic: string;
+  scripture: string;
+  context: string;
+  audience: SermonAudience;
+  length: SermonLength;
+}
 
 export function SermonForm({
   onGenerate,
   loading,
 }: {
-  onGenerate: (v: {
-    primaryScripture: string;
-    theme: string;
-    audience: SermonAudience;
-    length: SermonLength;
-  }) => void;
+  onGenerate: (v: SermonInput) => void;
   loading: boolean;
 }) {
+  const [topic, setTopic] = useState("");
   const [scripture, setScripture] = useState("");
-  const [theme, setTheme] = useState("");
+  const [context, setContext] = useState("");
   const [audience, setAudience] = useState<SermonAudience>("general");
   const [length, setLength] = useState<SermonLength>("standard");
+
+  const hasInput = [topic, scripture, context].some((v) => v.trim().length >= 2);
 
   return (
     <GlassCard className="p-5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (scripture.trim().length >= 2 && !loading)
-            onGenerate({ primaryScripture: scripture.trim(), theme: theme.trim(), audience, length });
+          if (hasInput && !loading)
+            onGenerate({
+              topic: topic.trim(),
+              scripture: scripture.trim(),
+              context: context.trim(),
+              audience,
+              length,
+            });
         }}
         className="space-y-3"
       >
+        <p className="text-[12.5px] leading-snug text-muted">
+          Bring a topic, a passage, some context — or all three. The framework is a
+          starting point for your own study, never a script.
+        </p>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium text-brand-navy">Topic</label>
+          <input
+            value={topic}
+            onChange={(e) => setTopic(e.target.value)}
+            placeholder="e.g. Assurance of Salvation, Forgiveness"
+            className={inputCls}
+          />
+        </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-brand-navy">
-            Primary Scripture
+            Bible verses
           </label>
           <input
             value={scripture}
             onChange={(e) => setScripture(e.target.value)}
-            placeholder="e.g. Romans 8:28–39, John 14:1–3"
+            placeholder="e.g. Romans 8:28–39; John 14:1–3"
             className={inputCls}
           />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-brand-navy">
-            Theme <span className="text-muted">(optional)</span>
+            Context / occasion
           </label>
-          <input
-            value={theme}
-            onChange={(e) => setTheme(e.target.value)}
-            placeholder="e.g. Assurance of Salvation"
-            className={inputCls}
+          <textarea
+            value={context}
+            onChange={(e) => setContext(e.target.value)}
+            rows={2}
+            maxLength={800}
+            placeholder="e.g. Youth week of prayer; a congregation grieving a loss; communion Sabbath…"
+            className={`${inputCls} resize-none`}
           />
         </div>
+
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-brand-navy">Audience</label>
@@ -98,14 +129,20 @@ export function SermonForm({
             </select>
           </div>
         </div>
+
         <button
           type="submit"
-          disabled={loading || scripture.trim().length < 2}
+          disabled={loading || !hasInput}
           className="btn-gold flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 font-semibold disabled:opacity-60"
         >
           {loading ? "Building your framework…" : "Generate sermon framework"}
           {!loading && <Icon name="scroll" size={18} />}
         </button>
+        {!hasInput && (
+          <p className="text-center text-[11.5px] text-muted">
+            Enter at least a topic, a verse, or some context to begin.
+          </p>
+        )}
       </form>
     </GlassCard>
   );

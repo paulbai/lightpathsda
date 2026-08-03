@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.models.domain import FeatureMode
 
@@ -43,14 +43,28 @@ class SabbathSchoolRequest(BaseModel):
 
 
 class SermonRequest(BaseModel):
-    """POST /sermon/generate (PRD §5.5.2)."""
+    """POST /sermon/generate (PRD §5.5.2, flexible inputs).
 
-    primary_scripture: str = Field(min_length=2, max_length=200)
-    theme: Optional[str] = Field(default=None, max_length=200)
+    The preacher may bring a topic, a Scripture passage, freeform context
+    (occasion, congregation situation), or any combination — at least one of
+    the three is required.
+    """
+
+    topic: Optional[str] = Field(default=None, max_length=200)
+    scripture: Optional[str] = Field(default=None, max_length=200)
+    context: Optional[str] = Field(default=None, max_length=800)
     audience: Literal[
         "general", "youth", "children", "new_members", "prayer_meeting"
     ] = "general"
     length: Literal["short", "standard", "extended"] = "standard"
+
+    @model_validator(mode="after")
+    def _require_some_input(self) -> "SermonRequest":
+        if not any(
+            (v or "").strip() for v in (self.topic, self.scripture, self.context)
+        ):
+            raise ValueError("Provide a topic, a Scripture passage, or some context.")
+        return self
 
 
 class FeedbackRequest(BaseModel):

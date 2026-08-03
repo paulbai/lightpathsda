@@ -5,21 +5,16 @@ import { useState } from "react";
 
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LessonOutput } from "@/components/sabbath-school/LessonOutput";
-import { SermonForm } from "@/components/sermon/SermonForm";
+import { SermonForm, type SermonInput } from "@/components/sermon/SermonForm";
 import { generateSermon } from "@/lib/api/sermon";
-import type { LessonPackage, SermonAudience, SermonLength } from "@/types/domain";
+import type { LessonPackage } from "@/types/domain";
 
 export default function SermonPage() {
   const [pkg, setPkg] = useState<LessonPackage | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleGenerate(v: {
-    primaryScripture: string;
-    theme: string;
-    audience: SermonAudience;
-    length: SermonLength;
-  }) {
+  async function handleGenerate(v: SermonInput) {
     setLoading(true);
     setError(null);
     try {

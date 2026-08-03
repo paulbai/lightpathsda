@@ -28,12 +28,17 @@ def generate(
 ) -> APIResponse:
     try:
         package = sermon.generate_sermon(
-            body.primary_scripture, body.theme, body.audience, body.length
+            topic=body.topic,
+            scripture=body.scripture,
+            context=body.context,
+            audience=body.audience,
+            length=body.length,
         )
     except pipeline.NoCorpusResultsError:
+        subject = body.topic or body.scripture or "your request"
         package = LessonPackage(
-            title=f"Sermon: {body.primary_scripture}",
-            theme=body.theme,
+            title=f"Sermon: {subject}",
+            theme=None,
             sections=[LessonSection(heading="Not found", content=guardrails.NOT_FOUND_MESSAGE)],
             citations=[],
             flagged=True,

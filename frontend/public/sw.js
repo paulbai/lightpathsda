@@ -73,7 +73,8 @@ self.addEventListener("fetch", (event) => {
       url.pathname.startsWith("/fonts/") ||
       url.pathname.startsWith("/icons/") ||
       url.pathname.startsWith("/bible/kjv/") ||
-      url.pathname.startsWith("/bible/web/"));
+      url.pathname.startsWith("/bible/web/") ||
+      url.pathname.startsWith("/library/egw/"));
 
   if (isImmutable) {
     event.respondWith(

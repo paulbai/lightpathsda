@@ -43,25 +43,34 @@ LENGTH_LABEL = {"short": "15–20 minutes", "standard": "30–40 minutes", "exte
 
 
 def generate_sermon(
-    primary_scripture: str,
-    theme: str | None = None,
+    topic: str | None = None,
+    scripture: str | None = None,
+    context: str | None = None,
     audience: str = "general",
     length: str = "standard",
 ) -> LessonPackage:
-    theme_clause = f" Theme: {theme}." if theme else ""
-    query = (
-        f"Sermon framework on {primary_scripture}.{theme_clause} "
-        f"Audience: {AUDIENCE_LABEL.get(audience, audience)}. "
-        f"Length: {LENGTH_LABEL.get(length, length)}."
-    )
+    """Flexible inputs: any of topic / scripture / context (≥1 guaranteed by
+    the request model). The framework is a starting point the preacher builds on."""
+    subject = (topic or "").strip() or (scripture or "").strip() or "the given context"
+
+    parts = ["Prepare a sermon framework."]
+    if topic:
+        parts.append(f"Topic: {topic}.")
+    if scripture:
+        parts.append(f"Primary Scripture: {scripture}.")
+    if context:
+        parts.append(f"Context and occasion: {context}.")
+    parts.append(f"Audience: {AUDIENCE_LABEL.get(audience, audience)}.")
+    parts.append(f"Length: {LENGTH_LABEL.get(length, length)}.")
+    query = " ".join(parts)
 
     if settings.LOCAL_MODE:
-        return _local_sermon(primary_scripture, theme, audience, length, query)
+        return _local_sermon(subject, topic, scripture, context, audience, length, query)
 
     result = pipeline.generate_answer(query, mode="sermon")
     return LessonPackage(
-        title=f"Sermon: {primary_scripture}",
-        theme=theme,
+        title=f"Sermon: {subject}",
+        theme=topic if scripture and topic else None,
         sections=_split_sections(result["answer"]),
         citations=result["citations"],
         flagged=result["flagged"],
@@ -91,21 +100,26 @@ def _excerpt(text: str, n: int = 2) -> str:
 
 
 def _local_sermon(
-    scripture: str, theme: str | None, audience: str, length: str, query: str
+    subject: str,
+    topic: str | None,
+    scripture: str | None,
+    context: str | None,
+    audience: str,
+    length: str,
+    query: str,
 ) -> LessonPackage:
     from app.services.rag.local import backend as lb
 
     chunks = lb.search(query, mode="sermon", top_k=8)
     if not chunks:
         raise pipeline.NoCorpusResultsError(
-            "I was not able to find material on this passage in our sources."
+            "I was not able to find material on this subject in our sources."
         )
 
     citations = resolve_citations(chunks)
     marker = {c.chunk_id: i + 1 for i, c in enumerate(chunks)}
     bible = [c for c in chunks if c.source_tier == "bible"]
     doctrine = [c for c in chunks if c.source_tier == "fundamentals"]
-    subject = theme or scripture
 
     titles = "\n".join(
         f"- {t}"
@@ -117,9 +131,10 @@ def _local_sermon(
     )
 
     intro_chunk = bible[0] if bible else chunks[0]
+    occasion = f" Occasion: {context.strip()}" if context else ""
     intro = (
-        f"For {AUDIENCE_LABEL.get(audience, audience)} ({LENGTH_LABEL.get(length, length)}). "
-        f"Open with the reading of **{intro_chunk.metadata.get('reference', scripture)}** "
+        f"For {AUDIENCE_LABEL.get(audience, audience)} ({LENGTH_LABEL.get(length, length)}).{occasion} "
+        f"Open with the reading of **{intro_chunk.metadata.get('reference', subject)}** "
         f"[{marker[intro_chunk.chunk_id]}]: “{_excerpt(intro_chunk.text)}” "
         f"Invite the congregation to consider what this passage reveals about {subject}."
     )
@@ -159,7 +174,7 @@ def _local_sermon(
 
     close_chunk = bible[-1] if bible else chunks[-1]
     appeal = (
-        f"Return to **{close_chunk.metadata.get('reference', scripture)}** "
+        f"Return to **{close_chunk.metadata.get('reference', subject)}** "
         f"[{marker[close_chunk.chunk_id]}] as a closing promise. Make one clear, "
         "unhurried appeal, and close with prayer."
     )
@@ -176,6 +191,9 @@ def _local_sermon(
         LessonSection(heading="Full Citation List", content=citation_list),
     ]
     return LessonPackage(
-        title=f"Sermon: {scripture}", theme=theme, sections=sections,
-        citations=citations, flagged=False,
+        title=f"Sermon: {subject}",
+        theme=topic if scripture and topic else None,
+        sections=sections,
+        citations=citations,
+        flagged=False,
     )

@@ -1,6 +1,7 @@
 "use client";
 // components/sabbath-school/SabbathForm.tsx — lesson inputs.
-import { useState } from "react";
+// `prefill` lets the current-quarter week chips drop a lesson straight in.
+import { useEffect, useState } from "react";
 
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Icon } from "@/components/ui/Icon";
@@ -8,12 +9,21 @@ import { Icon } from "@/components/ui/Icon";
 export function SabbathForm({
   onGenerate,
   loading,
+  prefill,
 }: {
   onGenerate: (title: string, theme: string) => void;
   loading: boolean;
+  prefill?: { title: string; theme: string } | null;
 }) {
   const [title, setTitle] = useState("");
   const [theme, setTheme] = useState("");
+
+  useEffect(() => {
+    if (prefill) {
+      setTitle(prefill.title);
+      setTheme(prefill.theme);
+    }
+  }, [prefill]);
 
   return (
     <GlassCard className="p-5">
