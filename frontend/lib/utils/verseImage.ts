@@ -31,39 +31,60 @@ function wrapText(
 }
 
 function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number) {
-  // Sky
+  // Sky — the same sunrise stops as components/home/VerseScene.tsx. Keep the
+  // two in step; this canvas is what people actually share.
   const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#131f38");
-  sky.addColorStop(0.3, "#1B2A4A");
-  sky.addColorStop(0.52, "#3d3f66");
-  sky.addColorStop(0.7, "#8a6a5c");
-  sky.addColorStop(0.84, "#c98d52");
-  sky.addColorStop(1, "#e8b878");
+  sky.addColorStop(0, "#2F6B80");
+  sky.addColorStop(0.2, "#4E8DA0");
+  sky.addColorStop(0.48, "#96C7B3");
+  sky.addColorStop(0.68, "#F9CFA0");
+  sky.addColorStop(0.84, "#F6C46B");
+  sky.addColorStop(1, "#F0B95C");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
 
-  // Stars (deterministic)
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
-  for (let i = 0; i < 42; i++) {
-    const x = ((i * 173 + 41) % 100) / 100 * W;
-    const y = ((i * 97 + 13) % 46) / 100 * H;
-    const r = i % 4 === 0 ? 2.4 : 1.4;
-    ctx.globalAlpha = 0.35 + ((i * 31) % 60) / 100;
+  // The last stars, high in the zenith only
+  ctx.fillStyle = "rgba(255,255,255,0.7)";
+  for (let i = 0; i < 14; i++) {
+    const x = (((i * 173 + 41) % 100) / 100) * W;
+    const y = (((i * 97 + 13) % 20) / 100) * H;
+    const r = i % 4 === 0 ? 2.2 : 1.4;
+    ctx.globalAlpha = 0.25 + ((i * 31) % 40) / 100;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  // Sun glow
+  // The sun, breaking over the ridge
   const gx = W / 2;
-  const gy = H * 0.66;
-  const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, W * 0.32);
-  glow.addColorStop(0, "rgba(232,184,120,0.85)");
-  glow.addColorStop(0.5, "rgba(201,168,76,0.32)");
-  glow.addColorStop(1, "rgba(201,168,76,0)");
+  const gy = H * 0.7;
+  const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, W * 0.34);
+  glow.addColorStop(0, "rgba(255,250,236,0.95)");
+  glow.addColorStop(0.38, "rgba(250,206,128,0.55)");
+  glow.addColorStop(0.62, "rgba(249,185,92,0.18)");
+  glow.addColorStop(1, "rgba(249,185,92,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
+
+  // Dawn haze — the contrast pocket the ink verse reads against. Mirrors the
+  // radial in VerseScene; without it the verse drops below 4.5:1 up top.
+  const hy0 = H * 0.06;
+  const hh = H * 0.74;
+  const hcx = W / 2;
+  const hcy = hy0 + hh * 0.48;
+  const hr = W * 0.68;
+  ctx.save();
+  ctx.translate(hcx, hcy);
+  ctx.scale(1, (hh * 0.66) / hr);
+  ctx.translate(-hcx, -hcy);
+  const haze = ctx.createRadialGradient(hcx, hcy, 0, hcx, hcy, hr);
+  haze.addColorStop(0, "rgba(255,252,245,0.72)");
+  haze.addColorStop(0.45, "rgba(255,252,245,0.48)");
+  haze.addColorStop(0.78, "rgba(255,252,245,0)");
+  ctx.fillStyle = haze;
+  ctx.fillRect(-W, -H, W * 3, H * 3);
+  ctx.restore();
 
   // Mountains (three layers, scaled from the home scene paths)
   const layer = (points: [number, number][], fill: string) => {
@@ -75,9 +96,9 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number) {
     ctx.closePath();
     ctx.fill();
   };
-  layer([[0, 74], [70, 30], [128, 68], [190, 22], [258, 70], [316, 40], [400, 84]], "rgba(27,42,74,0.55)");
-  layer([[0, 92], [90, 52], [160, 88], [240, 46], [320, 90], [400, 62]], "rgba(22,34,60,0.8)");
-  layer([[0, 104], [110, 74], [210, 102], [300, 72], [400, 100]], "#111a2f");
+  layer([[0, 74], [70, 30], [128, 68], [190, 22], [258, 70], [316, 40], [400, 84]], "rgba(99,152,169,0.45)");
+  layer([[0, 92], [90, 52], [160, 88], [240, 46], [320, 90], [400, 62]], "rgba(84,128,143,0.7)");
+  layer([[0, 104], [110, 74], [210, 102], [300, 72], [400, 100]], "#3D6170");
 }
 
 export async function shareVerseImage(
@@ -97,9 +118,9 @@ export async function shareVerseImage(
 
   // Verse
   ctx.textAlign = "center";
-  ctx.fillStyle = "#faf6ec";
-  ctx.shadowColor = "rgba(10,16,32,0.5)";
-  ctx.shadowBlur = 24;
+  ctx.fillStyle = "#243F4B";
+  ctx.shadowColor = "rgba(255,255,255,0.6)";
+  ctx.shadowBlur = 22;
   let fontSize = 58;
   let lines: string[];
   do {
@@ -118,16 +139,16 @@ export async function shareVerseImage(
   const refText = `${reference} · KJV`;
   const refWidth = ctx.measureText(refText).width + 64;
   const refY = blockTop + lines.length * lineHeight + 30;
-  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.fillStyle = "rgba(44,74,86,0.9)";
   ctx.beginPath();
   ctx.roundRect(W / 2 - refWidth / 2, refY, refWidth, 58, 29);
   ctx.fill();
-  ctx.fillStyle = "#e8c56d";
+  ctx.fillStyle = "#FBF6EE";
   ctx.fillText(refText, W / 2, refY + 40);
 
-  // Watermark
+  // Watermark — sits on the dark foot of the ridge, so it stays cream
   ctx.font = "500 26px system-ui, sans-serif";
-  ctx.fillStyle = "rgba(250,246,236,0.55)";
+  ctx.fillStyle = "rgba(251,246,238,0.8)";
   ctx.fillText("🕯 LightPath SDA", W / 2, H - 44);
 
   const blob: Blob | null = await new Promise((resolve) =>

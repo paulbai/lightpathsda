@@ -74,8 +74,8 @@ export default function OnboardingPage() {
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-lg font-semibold shadow-soft ${
                       isDone
-                        ? "bg-category-mission/15 text-category-mission"
-                        : "bg-brand-gold/20 text-brand-gold"
+                        ? "bg-category-mission/15 text-category-mission-ink"
+                        : "bg-brand-gold/20 text-brand-amber"
                     }`}
                   >
                     {isDone ? <Icon name="check" size={18} /> : stage.stageId}
@@ -94,7 +94,7 @@ export default function OnboardingPage() {
         })}
       </ol>
 
-      <p className="rounded-2xl bg-white/5 px-4 py-3 text-center text-xs text-muted">
+      <p className="rounded-2xl bg-brand-navy/5 px-4 py-3 text-center text-xs text-muted">
         A study aid, not a replacement for pastoral guidance — your local pastor
         is the best companion for this journey.
       </p>

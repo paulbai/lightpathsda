@@ -31,7 +31,7 @@ export function DisclaimerBanner() {
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-brand-navy/30 p-4 sm:items-center">
       <div className="glass-strong w-full max-w-md rounded-3xl p-6 shadow-glass-lg animate-fade-up">
         <div className="mb-4 flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-gold/20 text-brand-amber">
             <Icon name="lamp" size={24} />
           </span>
           <h2 className="font-display text-xl text-brand-navy">A word before we begin</h2>

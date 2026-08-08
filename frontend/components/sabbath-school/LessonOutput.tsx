@@ -40,11 +40,11 @@ function SectionCard({
         {editable && (
           <div className="no-print flex shrink-0 items-center gap-0.5 text-brand-muted">
             <button aria-label="Move up" disabled={isFirst} onClick={() => onMove(-1)}
-              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 disabled:opacity-30">
+              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-brand-navy/5 disabled:opacity-30">
               <Icon name="chevron-left" size={14} className="rotate-90" />
             </button>
             <button aria-label="Move down" disabled={isLast} onClick={() => onMove(1)}
-              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 disabled:opacity-30">
+              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-brand-navy/5 disabled:opacity-30">
               <Icon name="chevron-right" size={14} className="rotate-90" />
             </button>
             <button aria-label={editing ? "Done editing" : "Edit section"}
@@ -53,11 +53,11 @@ function SectionCard({
                 else setDraft(section.content);
                 setEditing(!editing);
               }}
-              className={`flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 ${editing ? "text-category-mission" : ""}`}>
+              className={`flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-brand-navy/5 ${editing ? "text-category-mission-ink" : ""}`}>
               <Icon name={editing ? "check" : "scroll"} size={14} />
             </button>
             <button aria-label="Delete section" onClick={onDelete}
-              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-white/10 hover:text-category-education">
+              className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-brand-navy/5 hover:text-category-education-ink">
               <Icon name="close" size={14} />
             </button>
           </div>

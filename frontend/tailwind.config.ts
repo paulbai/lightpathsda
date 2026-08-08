@@ -15,27 +15,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // "Lamplit Night" theme — values live in CSS variables (globals.css)
-        // so the whole app re-skins at the token layer. Semantics on dark:
-        //   navy  -> ink (primary text / light pills)
+        // "Morning Mercies" theme — pastel dawn. Values are RGB triplets in
+        // CSS variables (globals.css) so Tailwind alpha modifiers work
+        // (bg-brand-navy/10 etc.). Semantics:
+        //   navy  -> ink (deep lagoon text / solid pills)
         //   slate -> body text          muted -> secondary text
-        //   gold  -> the lamp glow      cream -> deep (text on light pills)
+        //   gold  -> the lamp: FILLS AND GLOWS ONLY (2:1 on cream — never text)
+        //   amber -> the lamp's ink: gold-family text and icons on light
+        //   cream -> text on ink/gold pills
         brand: {
-          navy: "var(--ink)",
-          gold: "var(--gold)",
-          cream: "var(--deep)",
-          slate: "var(--body)",
-          muted: "var(--muted)",
+          navy: "rgb(var(--ink) / <alpha-value>)",
+          gold: "rgb(var(--gold) / <alpha-value>)",
+          amber: "rgb(var(--amber) / <alpha-value>)",
+          cream: "rgb(var(--deep) / <alpha-value>)",
+          slate: "rgb(var(--body) / <alpha-value>)",
+          muted: "rgb(var(--muted) / <alpha-value>)",
         },
-        // Category colours, lifted for dark backgrounds.
+        // The pastel accent family (Nectarine / Pêche / Menthe / Lagune).
+        pastel: {
+          rose: "#D7897F",
+          peach: "#F9B95C",
+          mint: "#96C7B3",
+          lagoon: "#6398A9",
+        },
+        // Calendar categories. Same two-part system as the feature tiles: the
+        // DEFAULT is the pastel used as a fill/tint, `-ink` is the deep partner
+        // used for any text or dot on a light surface. The pastels are
+        // mid-tone, so they never carry text themselves.
         category: {
-          prayer: "#5B8DEF",
-          youth: "#F58A4B",
-          mission: "#4BC37B",
-          health: "#3BBFB2",
-          stewardship: "#E0B14C",
-          family: "#A78BFA",
-          education: "#F07178",
+          prayer: { DEFAULT: "#5F82C4", ink: "#3C5A96" },
+          youth: { DEFAULT: "#DE8A50", ink: "#9A5220" },
+          mission: { DEFAULT: "#569A79", ink: "#2E6B50" },
+          health: { DEFAULT: "#4E9D95", ink: "#2B6B65" },
+          stewardship: { DEFAULT: "#C29441", ink: "#8A621D" },
+          family: { DEFAULT: "#9A7FBB", ink: "#6A4C8C" },
+          education: { DEFAULT: "#CB7B76", ink: "#93463F" },
         },
       },
       fontFamily: {
@@ -50,13 +64,16 @@ const config: Config = {
         "3xl": "2.25rem",
       },
       boxShadow: {
-        // Night shadows: deep ambient dark + a hairline of moonlight on top.
-        glass: "0 10px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255,255,255,0.06)",
-        "glass-lg": "0 24px 60px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255,255,255,0.07)",
-        soft: "0 6px 18px -8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08)",
-        "soft-inset": "inset 0 2px 8px rgba(0,0,0,0.5)",
-        // The lamp: warm gold halo for primary actions / active states.
-        lamp: "0 0 18px rgba(229,186,94,0.4), 0 6px 20px -6px rgba(229,186,94,0.35)",
+        // Morning shadows: layered, colour-tinted (lagoon depth + a whisper
+        // of rose) — never flat grey.
+        glass:
+          "0 6px 24px -8px rgba(99,152,169,0.20), 0 2px 8px -2px rgba(215,137,127,0.10), inset 0 1px 0 rgba(255,255,255,0.85)",
+        "glass-lg":
+          "0 18px 48px -14px rgba(99,152,169,0.30), 0 6px 16px -6px rgba(215,137,127,0.12), inset 0 1px 0 rgba(255,255,255,0.9)",
+        soft: "0 4px 14px -6px rgba(99,152,169,0.24), inset 0 1px 0 rgba(255,255,255,0.9)",
+        "soft-inset": "inset 0 2px 6px rgba(74,106,118,0.14)",
+        // The lamp: warm amber halo for primary actions / active states.
+        lamp: "0 0 16px rgba(232,166,67,0.3), 0 6px 20px -6px rgba(232,166,67,0.4)",
       },
       backdropBlur: {
         xs: "2px",

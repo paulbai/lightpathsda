@@ -10,10 +10,12 @@ import { Icon } from "@/components/ui/Icon";
 import { CONFIDENCE_LABEL, SOURCE_TIER_LABEL } from "@/lib/utils/constants";
 import type { Citation } from "@/types/domain";
 
+// These chips sit on the nested bg-brand-navy/10 panel — the darkest surface
+// in the app — so every text colour here is an ink, never a pastel.
 const CONFIDENCE_STYLE: Record<string, string> = {
-  high: "bg-category-mission/15 text-category-mission",
-  medium: "bg-brand-gold/20 text-[#eccd7c]",
-  partial: "bg-brand-muted/20 text-brand-slate",
+  high: "bg-category-mission/15 text-category-mission-ink",
+  medium: "bg-brand-gold/20 text-brand-amber",
+  partial: "bg-brand-muted/20 text-brand-navy",
 };
 
 export function ChainOfEvidence({
@@ -27,7 +29,7 @@ export function ChainOfEvidence({
   if (!citations || citations.length === 0) return null;
 
   return (
-    <div className="mt-3 rounded-2xl border border-white/10 bg-white/5">
+    <div className="mt-3 rounded-2xl border border-brand-navy/10 bg-brand-navy/5">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -47,9 +49,9 @@ export function ChainOfEvidence({
       {open && (
         <ul className="space-y-2 px-3 pb-3">
           {citations.map((c) => (
-            <li key={c.marker} className="rounded-xl bg-white/10 p-3">
+            <li key={c.marker} className="rounded-xl bg-brand-navy/10 p-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold/25 px-1 text-[11px] font-semibold text-[#eccd7c]">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold/25 px-1 text-[11px] font-semibold text-brand-amber">
                   {c.marker}
                 </span>
                 <span className="rounded-full bg-brand-navy/10 px-2 py-0.5 text-[11px] font-medium text-brand-navy">
@@ -75,7 +77,7 @@ export function ChainOfEvidence({
                   href={c.full_source_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-category-prayer hover:underline"
+                  className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-category-prayer-ink hover:underline"
                 >
                   Read full source
                   <Icon name="chevron-right" size={14} />

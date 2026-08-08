@@ -43,7 +43,7 @@ export default function SermonPage() {
       </div>
 
       {error && (
-        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education">
+        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education-ink">
           {error}
         </p>
       )}

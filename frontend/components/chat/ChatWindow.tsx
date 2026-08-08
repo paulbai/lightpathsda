@@ -110,7 +110,7 @@ export function ChatWindow() {
         <div className="mb-2 flex justify-end">
           <button
             onClick={newConversation}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-brand-muted transition hover:bg-white/10 hover:text-brand-navy"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-brand-muted transition hover:bg-brand-navy/5 hover:text-brand-navy"
           >
             <Icon name="chat" size={14} />
             New conversation
@@ -121,7 +121,7 @@ export function ChatWindow() {
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto pb-4">
         {empty && (
           <div className="mx-auto mt-6 max-w-md text-center">
-            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gold/15 text-brand-gold shadow-soft">
+            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gold/15 text-brand-amber shadow-soft">
               <Icon name="lamp" size={28} />
             </span>
             <h2 className="font-display text-xl text-brand-navy">

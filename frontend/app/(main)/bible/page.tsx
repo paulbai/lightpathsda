@@ -77,7 +77,7 @@ export default function BiblePage() {
           className="glass flex items-center justify-between rounded-3xl p-4 transition active:translate-y-px"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-gold shadow-soft">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-amber shadow-soft">
               <Icon name="bible" size={20} />
             </span>
             <div>

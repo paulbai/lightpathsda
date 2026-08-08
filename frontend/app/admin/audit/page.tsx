@@ -51,7 +51,7 @@ export default function AdminAuditPage() {
       </h1>
 
       {error && (
-        <p className="rounded-xl bg-category-education/10 px-3 py-2 text-sm text-category-education">{error}</p>
+        <p className="rounded-xl bg-category-education/10 px-3 py-2 text-sm text-category-education-ink">{error}</p>
       )}
       {loaded && entries.length === 0 && !error && (
         <p className="glass rounded-2xl px-4 py-8 text-center text-sm text-muted">
@@ -63,7 +63,7 @@ export default function AdminAuditPage() {
         {entries.map((entry) => (
           <li key={entry.id} className="glass space-y-2.5 rounded-3xl p-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-category-education/10 px-2.5 py-0.5 text-[11px] font-semibold text-category-education">
+              <span className="rounded-full bg-category-education/10 px-2.5 py-0.5 text-[11px] font-semibold text-category-education-ink">
                 {entry.flag_type}
               </span>
               <span className="text-[11px] text-muted">{entry.created_at?.slice(0, 16).replace("T", " ")}</span>

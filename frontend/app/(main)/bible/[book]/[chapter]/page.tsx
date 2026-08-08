@@ -104,7 +104,7 @@ export default function ChapterPage() {
             }
             aria-label={speaking ? "Stop reading aloud" : "Read chapter aloud"}
             className={`btn-soft flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ${
-              speaking ? "text-brand-gold" : "text-brand-navy"
+              speaking ? "text-brand-amber" : "text-brand-navy"
             }`}
           >
             <Icon name={speaking ? "close" : "speaker"} size={16} />
@@ -114,7 +114,7 @@ export default function ChapterPage() {
       </header>
 
       {error && (
-        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education">
+        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education-ink">
           Couldn&apos;t load this chapter. Check your connection and try again.
         </p>
       )}
@@ -132,7 +132,7 @@ export default function ChapterPage() {
           <div className="space-y-3 font-display text-[17px] leading-8 text-brand-slate">
             {chapter.verses.map((verse) => (
               <p key={verse.v}>
-                <sup className="mr-1.5 select-none text-[11px] font-semibold text-brand-gold">
+                <sup className="mr-1.5 select-none text-[11px] font-semibold text-brand-amber">
                   {verse.v}
                 </sup>
                 {verse.text}

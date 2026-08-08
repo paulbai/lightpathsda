@@ -51,7 +51,7 @@ export default function StagePage() {
           <Icon name="chevron-left" size={18} />
         </Link>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-gold">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-amber">
             Stage {content!.stageId} of {STAGE_CONTENT.length}
           </p>
           <h1 className="font-display text-xl leading-tight text-brand-navy sm:text-2xl">
@@ -74,7 +74,7 @@ export default function StagePage() {
       {/* Scripture anchors */}
       <GlassCard strong className="space-y-3 p-5">
         <h2 className="flex items-center gap-2 font-display text-[16px] text-brand-navy">
-          <Icon name="bible" size={17} className="text-brand-gold" />
+          <Icon name="bible" size={17} className="text-brand-amber" />
           From the Word
         </h2>
         {content!.verses.map((verse) => (
@@ -82,7 +82,7 @@ export default function StagePage() {
             <p className="font-display text-[14.5px] italic leading-relaxed text-brand-slate">
               “{verse.text}”
             </p>
-            <cite className="mt-1 block text-xs font-semibold not-italic text-[#eccd7c]">
+            <cite className="mt-1 block text-xs font-semibold not-italic text-brand-amber">
               {verse.ref} · KJV
             </cite>
           </blockquote>

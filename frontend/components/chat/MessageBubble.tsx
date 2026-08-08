@@ -29,7 +29,7 @@ function RatingRow({ messageId, initial }: { messageId: string; initial?: string
         aria-pressed={rating === "up"}
         onClick={() => rate("up")}
         className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
-          rating === "up" ? "bg-category-mission/15 text-category-mission" : "text-brand-muted hover:bg-white/10"
+          rating === "up" ? "bg-category-mission/15 text-category-mission-ink" : "text-brand-muted hover:bg-brand-navy/5"
         }`}
       >
         <Icon name="thumb-up" size={14} />
@@ -39,7 +39,7 @@ function RatingRow({ messageId, initial }: { messageId: string; initial?: string
         aria-pressed={rating === "down"}
         onClick={() => rate("down")}
         className={`flex h-7 w-7 items-center justify-center rounded-full transition ${
-          rating === "down" ? "bg-category-education/15 text-category-education" : "text-brand-muted hover:bg-white/10"
+          rating === "down" ? "bg-category-education/15 text-category-education-ink" : "text-brand-muted hover:bg-brand-navy/5"
         }`}
       >
         <Icon name="thumb-down" size={14} />
@@ -70,7 +70,7 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
           }`}
         >
           {message.is_flagged && (
-            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#eccd7c]">
+            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-brand-amber">
               <Icon name="info" size={14} />
               Outside our sources
             </span>

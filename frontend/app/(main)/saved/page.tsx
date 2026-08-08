@@ -73,7 +73,7 @@ export default function SavedPage() {
       <PageHeader title="Saved" subtitle="Lesson packages and sermons kept on this device" />
 
       {empty && (
-        <p className="rounded-2xl bg-white/5 px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-2xl bg-brand-navy/5 px-4 py-8 text-center text-sm text-muted">
           Nothing saved yet. Generate a lesson or sermon, then tap “Save”.
         </p>
       )}
@@ -88,7 +88,7 @@ export default function SavedPage() {
               {items.map((pkg, i) => (
                 <li key={`${pkg.title}-${i}`}>
                   <GlassCard className="flex items-center gap-3 p-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-gold shadow-soft">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-amber shadow-soft">
                       <Icon name={store.icon} size={18} />
                     </span>
                     <button
@@ -106,7 +106,7 @@ export default function SavedPage() {
                     <button
                       onClick={() => remove(store.key, i)}
                       aria-label="Delete"
-                      className="shrink-0 text-brand-muted transition hover:text-category-education"
+                      className="shrink-0 text-brand-muted transition hover:text-category-education-ink"
                     >
                       <Icon name="close" size={16} />
                     </button>

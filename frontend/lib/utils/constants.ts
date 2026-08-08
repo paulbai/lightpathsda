@@ -39,13 +39,16 @@ export const CATEGORY_META: Record<
   CalendarCategory,
   { label: string; hex: string; dot: string; chip: string; text: string }
 > = {
-  prayer: { label: "Prayer & Fasting", hex: "#2563EB", dot: "bg-category-prayer", chip: "bg-category-prayer/10 text-category-prayer", text: "text-category-prayer" },
-  youth: { label: "Youth & Children", hex: "#EA580C", dot: "bg-category-youth", chip: "bg-category-youth/10 text-category-youth", text: "text-category-youth" },
-  mission: { label: "Mission & Outreach", hex: "#16A34A", dot: "bg-category-mission", chip: "bg-category-mission/10 text-category-mission", text: "text-category-mission" },
-  health: { label: "Health", hex: "#0D9488", dot: "bg-category-health", chip: "bg-category-health/10 text-category-health", text: "text-category-health" },
-  stewardship: { label: "Stewardship & Offerings", hex: "#CA8A04", dot: "bg-category-stewardship", chip: "bg-category-stewardship/10 text-category-stewardship", text: "text-category-stewardship" },
-  family: { label: "Family & Women", hex: "#7C3AED", dot: "bg-category-family", chip: "bg-category-family/10 text-category-family", text: "text-category-family" },
-  education: { label: "Education & Media", hex: "#DC2626", dot: "bg-category-education", chip: "bg-category-education/10 text-category-education", text: "text-category-education" },
+  // `hex` is the deep ink of the category — it fills the active pill, which
+  // carries cream text. The pastel (bg-category-*) is a tint only; it is too
+  // mid-tone to sit under text. See tailwind.config.ts.
+  prayer: { label: "Prayer & Fasting", hex: "#3C5A96", dot: "bg-category-prayer-ink", chip: "bg-category-prayer/15 text-category-prayer-ink", text: "text-category-prayer-ink" },
+  youth: { label: "Youth & Children", hex: "#9A5220", dot: "bg-category-youth-ink", chip: "bg-category-youth/15 text-category-youth-ink", text: "text-category-youth-ink" },
+  mission: { label: "Mission & Outreach", hex: "#2E6B50", dot: "bg-category-mission-ink", chip: "bg-category-mission/15 text-category-mission-ink", text: "text-category-mission-ink" },
+  health: { label: "Health", hex: "#2B6B65", dot: "bg-category-health-ink", chip: "bg-category-health/15 text-category-health-ink", text: "text-category-health-ink" },
+  stewardship: { label: "Stewardship & Offerings", hex: "#8A621D", dot: "bg-category-stewardship-ink", chip: "bg-category-stewardship/15 text-category-stewardship-ink", text: "text-category-stewardship-ink" },
+  family: { label: "Family & Women", hex: "#6A4C8C", dot: "bg-category-family-ink", chip: "bg-category-family/15 text-category-family-ink", text: "text-category-family-ink" },
+  education: { label: "Education & Media", hex: "#93463F", dot: "bg-category-education-ink", chip: "bg-category-education/15 text-category-education-ink", text: "text-category-education-ink" },
 };
 
 export const CATEGORY_ORDER: CalendarCategory[] = [

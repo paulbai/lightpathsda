@@ -45,35 +45,40 @@ export default function CertificatePage() {
       <div
         className="relative overflow-hidden rounded-[2rem] p-8 text-center shadow-glass-lg sm:p-12"
         style={{
+          // Morning parchment: a breath of dawn mint at the head, warming to
+          // lamp gold at the foot. Light throughout so the ink text clears
+          // 4.5:1 on screen and on paper.
           background:
-            "linear-gradient(180deg, #131f38 0%, #1B2A4A 40%, #3d3f66 62%, #8a6a5c 78%, #c98d52 90%, #e8b878 100%)",
+            "linear-gradient(180deg, #EAF2F1 0%, #FBF6EE 32%, #FDF0DE 62%, #FBE3BE 86%, #F7D49B 100%)",
         }}
       >
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-gold/20 text-brand-gold">
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-gold/20 text-brand-amber">
           <Icon name="lamp" size={34} />
         </div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[#e8c56d]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-amber">
           Certificate of Completion
         </p>
-        <h1 className="mt-4 font-display text-3xl text-[#faf6ec]">{displayName}</h1>
-        <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-relaxed text-[#faf6ec]/85">
+        <h1 className="mt-4 font-display text-3xl text-brand-navy">{displayName}</h1>
+        <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-relaxed text-brand-slate">
           has completed the <strong>New Believer Path</strong> — a nine-stage journey
           through the foundations of the Seventh-day Adventist faith: the Scriptures,
           the Godhead, salvation by grace, the Sabbath, wholeness, prophecy, and the
           church community.
         </p>
-        <p className="mt-6 font-display text-[13.5px] italic text-[#e8c56d]">
+        <p className="mt-6 font-display text-[13.5px] italic text-brand-amber">
           “Thy word is a lamp unto my feet, and a light unto my path.” — Psalm 119:105
         </p>
-        <div className="mt-8 flex items-end justify-between text-left text-[12px] text-[#faf6ec]/70">
+        <div className="mt-8 flex items-end justify-between text-left text-[12px] text-brand-slate">
           <div>
-            <p className="border-t border-[#faf6ec]/30 pt-1.5">Date: {dateStr}</p>
+            <p className="border-t border-brand-navy/30 pt-1.5">Date: {dateStr}</p>
           </div>
           <div>
-            <p className="border-t border-[#faf6ec]/30 pt-1.5">Pastor / Elder</p>
+            <p className="border-t border-brand-navy/30 pt-1.5">Pastor / Elder</p>
           </div>
         </div>
-        <p className="mt-6 text-[10.5px] text-[#faf6ec]/50">
+        {/* Body ink, not muted: this line sits on the gold foot of the
+            parchment, where --muted would drop to 4.5:1. */}
+        <p className="mt-6 text-[10.5px] text-brand-slate">
           LightPath SDA · a study companion — presented for pastoral follow-up
         </p>
       </div>
@@ -94,7 +99,7 @@ export default function CertificatePage() {
         </Link>
       </div>
 
-      <p className="no-print rounded-2xl bg-white/5 px-4 py-3 text-center text-xs text-muted">
+      <p className="no-print rounded-2xl bg-brand-navy/5 px-4 py-3 text-center text-xs text-muted">
         Take this to your local pastor — they&apos;ll be delighted, and can walk
         with you toward baptism.
       </p>

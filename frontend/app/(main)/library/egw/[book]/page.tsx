@@ -42,7 +42,7 @@ export default function EgwBookPage() {
           className="glass flex items-center justify-between rounded-3xl p-4 transition active:translate-y-px"
         >
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-gold shadow-soft">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-amber shadow-soft">
               <Icon name="lamp" size={20} />
             </span>
             <div>
@@ -65,7 +65,7 @@ export default function EgwBookPage() {
               href={`/library/egw/${book!.slug}/${chapter.n}`}
               className="glass flex items-center gap-3 rounded-2xl px-4 py-3 transition active:translate-y-px"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-gold/15 font-display text-[13px] font-semibold text-brand-gold">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-gold/15 font-display text-[13px] font-semibold text-brand-amber">
                 {chapter.n}
               </span>
               <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-brand-navy">

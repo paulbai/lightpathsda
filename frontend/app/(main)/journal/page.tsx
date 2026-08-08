@@ -104,7 +104,7 @@ export default function JournalPage() {
       </GlassCard>
 
       {ready && entries.length === 0 && (
-        <p className="rounded-2xl bg-white/5 px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-2xl bg-brand-navy/5 px-4 py-8 text-center text-sm text-muted">
           Your reflections will appear here. They never leave this device.
         </p>
       )}
@@ -118,7 +118,7 @@ export default function JournalPage() {
                 <button
                   onClick={() => remove(entry.id)}
                   aria-label="Delete entry"
-                  className="text-brand-muted transition hover:text-category-education"
+                  className="text-brand-muted transition hover:text-category-education-ink"
                 >
                   <Icon name="close" size={16} />
                 </button>

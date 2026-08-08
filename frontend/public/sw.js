@@ -11,7 +11,7 @@
   * Calendar API: stale-while-revalidate (24h-ish freshness is fine).
   * Chat/API: untouched — always network.
 */
-const CACHE = "lightpath-v3";
+const CACHE = "lightpath-v4";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

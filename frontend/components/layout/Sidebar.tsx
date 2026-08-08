@@ -15,11 +15,11 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-6 p-5 md:flex">
       <Link href="/" className="flex items-center gap-2 px-2 pt-2">
-        <span className="text-brand-gold">
+        <span className="text-brand-amber">
           <Icon name="lamp" size={28} />
         </span>
         <span className="font-display text-xl font-semibold text-brand-navy">
-          LightPath <span className="text-brand-gold">SDA</span>
+          LightPath <span className="text-brand-amber">SDA</span>
         </span>
       </Link>
 
@@ -41,10 +41,10 @@ export function Sidebar() {
               className={`group flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] transition ${
                 active
                   ? "glass font-semibold text-brand-navy shadow-glass"
-                  : "text-brand-slate hover:bg-white/10"
+                  : "text-brand-slate hover:bg-brand-navy/5"
               }`}
             >
-              <span className={active ? "text-brand-gold" : "text-brand-muted"}>
+              <span className={active ? "text-brand-amber" : "text-brand-muted"}>
                 <Icon name={item.icon} size={20} />
               </span>
               {item.label}

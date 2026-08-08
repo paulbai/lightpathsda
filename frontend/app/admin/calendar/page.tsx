@@ -86,7 +86,7 @@ export default function AdminCalendarPage() {
       <h1 className="font-display text-xl text-brand-navy">Calendar Management</h1>
 
       {error && (
-        <p className="rounded-xl bg-category-education/10 px-3 py-2 text-sm text-category-education">{error}</p>
+        <p className="rounded-xl bg-category-education/10 px-3 py-2 text-sm text-category-education-ink">{error}</p>
       )}
 
       {/* Editor */}
@@ -144,7 +144,7 @@ export default function AdminCalendarPage() {
             >
               <Icon name="scroll" size={15} />
             </button>
-            <button aria-label="Delete" onClick={() => remove(e.id)} className="text-brand-muted hover:text-category-education">
+            <button aria-label="Delete" onClick={() => remove(e.id)} className="text-brand-muted hover:text-category-education-ink">
               <Icon name="close" size={15} />
             </button>
           </li>

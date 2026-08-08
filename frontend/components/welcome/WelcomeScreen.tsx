@@ -30,11 +30,11 @@ export default function WelcomeScreen({ onDone }: { onDone?: () => void }) {
       className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto p-5"
       style={{
         background:
-          "linear-gradient(180deg, #131f38 0%, #1B2A4A 34%, #3d3f66 56%, #8a6a5c 74%, #c98d52 88%, #e8b878 100%)",
+          "linear-gradient(180deg, #2F6B80 0%, #4E8DA0 22%, #96C7B3 50%, #F9CFA0 72%, #F6C46B 88%, #F0B95C 100%)",
       }}
     >
       <div className="glass-strong w-full max-w-sm rounded-3xl p-8 text-center shadow-glass-lg animate-fade-up">
-        <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-gold/15 text-brand-gold shadow-soft">
+        <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-gold/15 text-brand-amber shadow-soft">
           <Icon name="lamp" size={34} />
         </span>
 

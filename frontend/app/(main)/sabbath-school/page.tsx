@@ -54,7 +54,7 @@ export default function SabbathSchoolPage() {
       <GlassCard className="no-print p-4">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-gold">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-amber">
               This quarter
             </p>
             <h2 className="truncate font-display text-lg leading-tight text-brand-navy">
@@ -88,10 +88,10 @@ export default function SabbathSchoolPage() {
                 className={`shrink-0 snap-start rounded-2xl px-3.5 py-2 text-left transition active:translate-y-px ${
                   isNow
                     ? "btn-gold"
-                    : "bg-white/5 text-brand-slate hover:bg-white/10"
+                    : "bg-brand-navy/5 text-brand-slate hover:bg-brand-navy/5"
                 }`}
               >
-                <span className={`block text-[10px] font-bold uppercase tracking-wide ${isNow ? "" : "text-brand-gold"}`}>
+                <span className={`block text-[10px] font-bold uppercase tracking-wide ${isNow ? "" : "text-brand-amber"}`}>
                   {isNow ? "★ This week" : `Week ${lesson.week}`}
                 </span>
                 <span className={`block max-w-[10.5rem] truncate text-[12.5px] font-medium ${isNow ? "" : "text-brand-navy"}`}>
@@ -108,7 +108,7 @@ export default function SabbathSchoolPage() {
       </div>
 
       {error && (
-        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education">
+        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education-ink">
           {error}
         </p>
       )}

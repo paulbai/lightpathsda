@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 export default function NotFound() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center p-6 text-center">
-      <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-gold/15 text-brand-gold shadow-soft">
+      <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-gold/15 text-brand-amber shadow-soft">
         <Icon name="lamp" size={32} />
       </span>
       <h1 className="font-display text-2xl text-brand-navy">Page not found</h1>

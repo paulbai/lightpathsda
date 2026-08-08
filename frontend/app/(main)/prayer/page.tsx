@@ -95,7 +95,7 @@ export default function PrayerPage() {
       </GlassCard>
 
       {ready && active.length === 0 && answered.length === 0 && (
-        <p className="rounded-2xl bg-white/5 px-4 py-8 text-center text-sm text-muted">
+        <p className="rounded-2xl bg-brand-navy/5 px-4 py-8 text-center text-sm text-muted">
           “Casting all your care upon him; for he careth for you.” — 1 Peter 5:7
         </p>
       )}
@@ -115,7 +115,7 @@ export default function PrayerPage() {
                   }
                   aria-label="Mark answered"
                   title="Mark answered"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brand-muted/40 text-brand-muted transition hover:border-category-mission hover:text-category-mission"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brand-muted/40 text-brand-muted transition hover:border-category-mission hover:text-category-mission-ink"
                 >
                   <Icon name="check" size={15} />
                 </button>
@@ -124,7 +124,7 @@ export default function PrayerPage() {
                 <button
                   onClick={() => update(items.filter((x) => x.id !== p.id))}
                   aria-label="Delete"
-                  className="shrink-0 text-brand-muted transition hover:text-category-education"
+                  className="shrink-0 text-brand-muted transition hover:text-category-education-ink"
                 >
                   <Icon name="close" size={15} />
                 </button>
@@ -141,7 +141,7 @@ export default function PrayerPage() {
             {answered.map((p) => (
               <li key={p.id}>
                 <GlassCard className="flex items-center gap-3 p-4 opacity-80">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-category-mission/15 text-category-mission">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-category-mission/15 text-category-mission-ink">
                     <Icon name="check" size={15} />
                   </span>
                   <p className="min-w-0 flex-1 text-[15px] leading-snug text-brand-slate line-through decoration-brand-muted/40">
@@ -153,7 +153,7 @@ export default function PrayerPage() {
                   <button
                     onClick={() => update(items.filter((x) => x.id !== p.id))}
                     aria-label="Delete"
-                    className="shrink-0 text-brand-muted transition hover:text-category-education"
+                    className="shrink-0 text-brand-muted transition hover:text-category-education-ink"
                   >
                     <Icon name="close" size={15} />
                   </button>

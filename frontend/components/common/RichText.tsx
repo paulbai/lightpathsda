@@ -33,7 +33,7 @@ export function RichText({ text }: { text: string }) {
         const content = bullet ? line.replace(/^- /, "") : line;
         return bullet ? (
           <div key={i} className="flex gap-2">
-            <span className="mt-1 text-brand-gold">•</span>
+            <span className="mt-1 text-brand-amber">•</span>
             <span>{inline(content)}</span>
           </div>
         ) : (

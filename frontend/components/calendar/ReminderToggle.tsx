@@ -43,7 +43,7 @@ export function ReminderToggle({
       aria-pressed={on}
       aria-label={on ? `Reminder set for ${eventTitle}` : `Set a reminder for ${eventTitle}`}
       className={`flex h-9 w-9 items-center justify-center rounded-full transition disabled:opacity-60 ${
-        on ? "bg-brand-gold/25 text-brand-gold shadow-soft" : "text-brand-muted hover:bg-white/10"
+        on ? "bg-brand-gold/25 text-brand-amber shadow-soft" : "text-brand-muted hover:bg-brand-navy/5"
       }`}
     >
       <Icon name="bell" size={18} />

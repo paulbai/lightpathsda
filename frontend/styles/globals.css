@@ -3,33 +3,43 @@
 @tailwind utilities;
 
 /*
-  LightPath SDA — "The Lamplit Night".
-  The whole app lives inside the night the lamp was made for (Psalm 119:105):
-  a deep starlit canvas, dark glass surfaces edged with moonlight, and one
-  warm accent — lamplight gold. Performance-tuned for low-end Android:
-  gradients + transform/opacity animation only; backdrop-blur is opt-in.
+  LightPath SDA — "Morning Mercies".
+  Third act of the brand story: the lamp carried through the night arrives at
+  dawn (Lamentations 3:22-23 — "new every morning"). A warm shell-white canvas
+  washed with pastel morning light, porcelain surfaces with colour-tinted
+  shadows, deep-lagoon ink, and one glowing accent — the lamp.
+  Performance-tuned for low-end Android: gradients + transform/opacity
+  animation only; backdrop-blur is opt-in.
+
+  NOTE: the semantic tokens are RGB TRIPLETS, not hex — tailwind.config.ts maps
+  brand.* to `rgb(var(--x) / <alpha-value>)` so alpha modifiers
+  (bg-brand-navy/10) actually work. Do not turn these back into hex strings.
 */
 
 :root {
   /* Semantic tokens (consumed by tailwind's brand.* colors) */
-  --ink: #edf1f9;    /* headings & primary text — moonlit ink */
-  --body: #b6c0d4;   /* body text */
-  --muted: #7e88a0;  /* secondary text */
-  --gold: #e5ba5e;   /* the lamp */
-  --deep: #101830;   /* text on light/gold pills */
+  --ink: 44 74 86;      /* #2C4A56 headings & primary text — deep lagoon ink */
+  --body: 76 102 114;   /* #4C6672 body text */
+  /* Secondary text. Tuned against the *darkest* surface it lands on — the
+     bg-brand-navy/5 empty-state panels — not just the open canvas: 4.6:1
+     there, 5.1:1 on porcelain. Lighter than --body, but not by much; that
+     headroom is what AA costs on a cream canvas. */
+  --muted: 86 110 121;  /* #566E79 */
+  --gold: 232 166 67;   /* #E8A643 the lamp — FILLS AND GLOWS ONLY */
+  --amber: 138 98 29;   /* #8A621D the lamp's ink — text/icons on light (5.1:1) */
+  --deep: 251 246 238;  /* #FBF6EE text on ink/gold pills */
 
-  --canvas-0: #090f1e; /* night sky, zenith */
-  --canvas-1: #0d1526; /* night sky, low */
+  --canvas-0: #fbf6ee; /* shell white, the morning canvas */
 
-  --glass-bg: rgba(21, 29, 47, 0.78);
-  --glass-bg-strong: rgba(16, 23, 39, 0.92);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(255, 253, 248, 0.82);
+  --glass-bg-strong: rgba(255, 253, 248, 0.94);
+  --glass-border: rgba(180, 150, 110, 0.25);
 }
 
 @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
   :root {
-    --glass-bg: rgba(21, 29, 47, 0.6);
-    --glass-bg-strong: rgba(16, 23, 39, 0.78);
+    --glass-bg: rgba(255, 253, 248, 0.65);
+    --glass-bg-strong: rgba(255, 253, 248, 0.82);
   }
 }
 
@@ -47,36 +57,33 @@
   }
 
   body {
-    color: var(--body);
+    color: rgb(var(--body));
     font-feature-settings: "cv11", "ss01";
     min-height: 100dvh;
     background-color: var(--canvas-0);
-    /* The night: a warm lamp-glow rising from the depths, cool moonlight
-       above, stars pin-pricked into the zenith. */
+    /* Morning light on shell white: peach warming the top-right, mint settling
+       into the bottom-left, a breath of rose through the middle and cool
+       lagoon at the zenith. */
     background-image:
-      radial-gradient(110% 65% at 50% 112%, rgba(201, 141, 82, 0.22), transparent 60%),
-      radial-gradient(80% 55% at 85% -8%, rgba(91, 110, 176, 0.16), transparent 55%),
-      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,0.5), transparent 100%),
-      radial-gradient(1px 1px at 38% 9%, rgba(255,255,255,0.4), transparent 100%),
-      radial-gradient(1.5px 1.5px at 64% 22%, rgba(255,255,255,0.35), transparent 100%),
-      radial-gradient(1px 1px at 88% 14%, rgba(255,255,255,0.45), transparent 100%),
-      radial-gradient(1px 1px at 76% 38%, rgba(255,255,255,0.25), transparent 100%),
-      radial-gradient(1.5px 1.5px at 22% 44%, rgba(255,255,255,0.2), transparent 100%),
-      linear-gradient(180deg, var(--canvas-0) 0%, var(--canvas-1) 100%);
+      radial-gradient(90% 55% at 88% -6%, rgba(249, 185, 92, 0.25), transparent 62%),
+      radial-gradient(85% 55% at 6% 104%, rgba(150, 199, 179, 0.22), transparent 60%),
+      radial-gradient(70% 45% at 44% 46%, rgba(215, 137, 127, 0.12), transparent 66%),
+      radial-gradient(60% 40% at 18% -4%, rgba(99, 152, 169, 0.10), transparent 58%),
+      linear-gradient(180deg, #fdf9f3 0%, var(--canvas-0) 100%);
     background-attachment: fixed;
   }
 
-  /* Two fireflies drifting in the ambience (pure transform/opacity). */
+  /* Two motes of lamplight drifting in the morning air (transform/opacity). */
   body::before,
   body::after {
     content: "";
     position: fixed;
     z-index: 0;
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
-    background: #f2d489;
-    box-shadow: 0 0 12px 3px rgba(229, 186, 94, 0.55);
+    background: #f6d9a0;
+    box-shadow: 0 0 8px 2px rgba(232, 166, 67, 0.35);
     pointer-events: none;
     opacity: 0;
   }
@@ -93,26 +100,34 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-lora), Georgia, serif;
-    color: var(--ink);
+    color: rgb(var(--ink));
     letter-spacing: -0.01em;
   }
 
   ::selection {
-    background: rgba(229, 186, 94, 0.35);
+    background: rgba(232, 166, 67, 0.32);
+    color: rgb(var(--ink));
   }
 }
 
 @layer components {
-  /* Dark glass card, edged with a hairline of moonlight. */
+  /* Porcelain card: warm white, a fired-clay hairline, morning-tinted shadow
+     (lagoon depth + a whisper of rose) — never flat grey. */
   .glass {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    box-shadow: 0 10px 34px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 8px 26px -12px rgba(99, 152, 169, 0.30),
+      0 2px 8px -3px rgba(215, 137, 127, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
   .glass-strong {
     background: var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
-    box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    box-shadow:
+      0 20px 50px -16px rgba(99, 152, 169, 0.36),
+      0 6px 16px -8px rgba(215, 137, 127, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
   @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
     .glass {
@@ -125,49 +140,51 @@
     }
   }
 
-  /* Raised night control. */
+  /* Raised porcelain control. */
   .btn-soft {
-    background: linear-gradient(180deg, #253048 0%, #1a2338 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--ink);
-    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, #fffdf8 0%, #f4ecdd 100%);
+    border: 1px solid rgba(180, 150, 110, 0.28);
+    color: rgb(var(--ink));
+    box-shadow:
+      0 6px 16px -8px rgba(99, 152, 169, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .btn-soft:active {
     transform: translateY(1px);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+    box-shadow: inset 0 2px 6px rgba(74, 106, 118, 0.18);
   }
 
   /* Primary action — the lamp itself. Warm, glowing, unmistakable. */
   .btn-gold {
-    background: linear-gradient(180deg, #f0cd7d 0%, #dfa940 100%);
-    color: #17223a;
-    box-shadow: 0 0 18px rgba(229, 186, 94, 0.35), 0 8px 24px -8px rgba(229, 186, 94, 0.45);
+    background: linear-gradient(180deg, #f6c46b 0%, #e59b33 100%);
+    color: #43300f;
+    box-shadow: 0 0 16px rgba(232, 166, 67, 0.32), 0 8px 22px -8px rgba(232, 166, 67, 0.5);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .btn-gold:active {
     transform: translateY(1px);
-    box-shadow: 0 0 10px rgba(229, 186, 94, 0.3);
+    box-shadow: 0 0 10px rgba(232, 166, 67, 0.28);
   }
 
-  /* Form field on the night surface. */
+  /* Form field on the porcelain surface. */
   .field-surface {
-    background: rgba(9, 14, 28, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--ink);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+    background: rgba(255, 253, 248, 0.85);
+    border: 1px solid rgba(120, 100, 70, 0.25);
+    color: rgb(var(--ink));
+    box-shadow: inset 0 2px 6px rgba(74, 106, 118, 0.10);
   }
   .field-surface::placeholder {
-    color: var(--muted);
+    color: rgb(var(--muted));
   }
   .field-surface:focus {
     outline: none;
-    border-color: rgba(229, 186, 94, 0.55);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(229, 186, 94, 0.18);
+    border-color: rgba(232, 166, 67, 0.7);
+    box-shadow: inset 0 2px 6px rgba(74, 106, 118, 0.10), 0 0 0 3px rgba(232, 166, 67, 0.22);
   }
 
   .text-muted {
-    color: var(--muted);
+    color: rgb(var(--muted));
   }
 }
 
@@ -224,15 +241,16 @@
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Print / Save-as-PDF: return to daylight — lessons, sermons, and the
-   certificate print on white with dark ink. */
+/* Print / Save-as-PDF: paper white, same ink family, no washes.
+   (RGB triplets — see the note at the top of this file.) */
 @media print {
   :root {
-    --ink: #1b2a4a;
-    --body: #4a5568;
-    --muted: #8a94a6;
-    --gold: #a8862f;
-    --deep: #f8f4ed;
+    --ink: 30 56 67;      /* #1E3843 */
+    --body: 64 88 99;     /* #405863 */
+    --muted: 88 112 123;  /* #58707B */
+    --gold: 138 98 29;    /* #8A621D — on paper the lamp prints as its ink */
+    --amber: 138 98 29;   /* #8A621D */
+    --deep: 248 244 237;  /* #F8F4ED */
   }
   aside,
   nav,

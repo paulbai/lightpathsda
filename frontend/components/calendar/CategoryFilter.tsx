@@ -30,12 +30,12 @@ export function CategoryFilter({
             key={cat}
             onClick={() => onSelect(cat)}
             className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
-              active ? "text-white shadow-glass" : "glass text-brand-slate"
+              active ? "text-brand-cream shadow-glass" : "glass text-brand-slate"
             }`}
             style={active ? { backgroundColor: meta.hex } : undefined}
           >
             <span
-              className={`h-2 w-2 rounded-full ${active ? "bg-white/90" : meta.dot}`}
+              className={`h-2 w-2 rounded-full ${active ? "bg-brand-cream/90" : meta.dot}`}
               aria-hidden="true"
             />
             {meta.label.split(" ")[0]}

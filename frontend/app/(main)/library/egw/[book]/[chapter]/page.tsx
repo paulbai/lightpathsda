@@ -56,7 +56,7 @@ export default function EgwChapterPage() {
             <Icon name="chevron-left" size={18} />
           </Link>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-brand-gold">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-brand-amber">
               {book!.title}
             </p>
             <h1 className="truncate font-display text-lg leading-tight text-brand-navy sm:text-xl">
@@ -71,7 +71,7 @@ export default function EgwChapterPage() {
             }
             aria-label={speaking ? "Stop reading aloud" : "Read chapter aloud"}
             className={`btn-soft flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ${
-              speaking ? "text-brand-gold" : "text-brand-navy"
+              speaking ? "text-brand-amber" : "text-brand-navy"
             }`}
           >
             <Icon name={speaking ? "close" : "speaker"} size={16} />
@@ -81,7 +81,7 @@ export default function EgwChapterPage() {
       </header>
 
       {error && (
-        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education">
+        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education-ink">
           Couldn&apos;t load this chapter. Check your connection and try again.
         </p>
       )}

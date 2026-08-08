@@ -4,8 +4,8 @@
   "description": "A scripture-grounded Seventh-day Adventist study companion. No account needed.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090F1E",
-  "theme_color": "#090F1E",
+  "background_color": "#FBF6EE",
+  "theme_color": "#FBF6EE",
   "orientation": "portrait",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },

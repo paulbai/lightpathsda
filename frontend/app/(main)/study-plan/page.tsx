@@ -31,7 +31,7 @@ export default function StudyPlanPage() {
       )}
 
       {isError && (
-        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education">
+        <p className="rounded-2xl bg-category-education/10 px-4 py-3 text-sm text-category-education-ink">
           Couldn&apos;t load the tracks. Please make sure the server is running.
         </p>
       )}
@@ -44,7 +44,7 @@ export default function StudyPlanPage() {
                 <h2 className="font-display text-lg leading-snug text-brand-navy">
                   {track.title}
                 </h2>
-                <span className="shrink-0 rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-xs font-semibold text-[#eccd7c]">
+                <span className="shrink-0 rounded-full bg-brand-gold/20 px-2.5 py-0.5 text-xs font-semibold text-brand-amber">
                   {track.duration_weeks} wks
                 </span>
               </div>
@@ -66,7 +66,7 @@ export default function StudyPlanPage() {
         </div>
       )}
 
-      <p className="flex items-center justify-center gap-1.5 rounded-2xl bg-white/5 px-4 py-3 text-center text-xs text-muted">
+      <p className="flex items-center justify-center gap-1.5 rounded-2xl bg-brand-navy/5 px-4 py-3 text-center text-xs text-muted">
         <Icon name="info" size={14} />
         Daily reading sessions and progress tracking arrive in Phase 3.
       </p>

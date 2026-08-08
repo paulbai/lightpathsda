@@ -44,11 +44,11 @@ function Group({
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-4 p-5 text-left transition hover:bg-white/5"
+        className="flex w-full items-center gap-4 p-5 text-left transition hover:bg-brand-navy/5"
       >
-        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-gold shadow-soft">
+        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-amber shadow-soft">
           <Icon name={icon} size={24} />
-          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#17223a]">
+          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#43300F]">
             {badge}
           </span>
         </span>
@@ -61,7 +61,7 @@ function Group({
         </span>
       </button>
       {open && (
-        <div className="animate-fade-in border-t border-white/10 p-3 pt-2">
+        <div className="animate-fade-in border-t border-brand-navy/10 p-3 pt-2">
           {action && <div className="flex justify-end px-1 py-1.5">{action}</div>}
           {children}
         </div>
@@ -83,9 +83,9 @@ export default function LibraryPage() {
         className="glass flex items-center justify-between rounded-3xl p-5 transition active:translate-y-px hover:shadow-glass-lg"
       >
         <div className="flex items-center gap-4">
-          <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-gold shadow-soft">
+          <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-amber shadow-soft">
             <Icon name="bible" size={24} />
-            <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#17223a]">
+            <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#43300F]">
               66
             </span>
           </span>
@@ -114,7 +114,7 @@ export default function LibraryPage() {
           </a>
         }
       >
-        <div className="divide-y divide-white/10">
+        <div className="divide-y divide-brand-navy/10">
           {BELIEFS.map((belief) => {
             const open = openBelief === belief.n;
             return (
@@ -122,9 +122,9 @@ export default function LibraryPage() {
                 <button
                   onClick={() => setOpenBelief(open ? null : belief.n)}
                   aria-expanded={open}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-white/10"
+                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-brand-navy/5"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-gold/20 text-[11px] font-bold text-[#eccd7c]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-gold/20 text-[11px] font-bold text-brand-amber">
                     {belief.n}
                   </span>
                   <span className="flex-1 text-[14px] font-semibold text-brand-navy">
@@ -178,7 +178,7 @@ export default function LibraryPage() {
                   <p className="truncate text-[12.5px] text-brand-slate">{book.blurb}</p>
                 </div>
                 {inApp ? (
-                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-gold/20 px-2.5 py-1 text-[10.5px] font-semibold text-[#eccd7c]">
+                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-gold/20 px-2.5 py-1 text-[10.5px] font-semibold text-brand-amber">
                     <Icon name="bible" size={12} />
                     Read · offline
                   </span>
@@ -192,7 +192,7 @@ export default function LibraryPage() {
                 {inApp ? (
                   <Link
                     href={`/library/egw/${inApp.slug}`}
-                    className="flex items-center gap-3 rounded-2xl bg-white/5 px-3.5 py-3 transition hover:bg-white/10 active:translate-y-px"
+                    className="flex items-center gap-3 rounded-2xl bg-brand-navy/5 px-3.5 py-3 transition hover:bg-brand-navy/5 active:translate-y-px"
                   >
                     {inner}
                   </Link>
@@ -201,7 +201,7 @@ export default function LibraryPage() {
                     href={EGW_OFFICIAL_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-2xl px-3.5 py-3 transition hover:bg-white/10"
+                    className="flex items-center gap-3 rounded-2xl px-3.5 py-3 transition hover:bg-brand-navy/5"
                   >
                     {inner}
                   </a>
