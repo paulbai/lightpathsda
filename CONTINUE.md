@@ -73,7 +73,66 @@ ingest run; Supabase/Railway production stack; VAPID push delivery; PostHog/
 Sentry; `gh auth refresh -s workflow` for CI (workflow files on disk,
 excluded via `.git/info/exclude`); NKJV/EGW-rest/Church-Manual/Hymnal licensing.
 
-## 4. ⭐ IN PROGRESS: “Morning Mercies” pastel redesign
+## 4. ✅ DONE (2026-08-08): “Morning Mercies” pastel redesign
+
+**Status:** all 10 steps below are implemented and verified; committed as
+`b655ed7`. **NOT yet pushed or deployed** — the sandbox blocked
+`git push` / `npx vercel deploy`. Next session (or the user) runs:
+```bash
+cd "/Users/pabai/Documents/SDA AI/lightpath-sda" && git push public main && git push origin main
+cd frontend && npx vercel deploy --prod --yes
+```
+Then verify prod with a JS-executing browser (gotcha 13), not just curl.
+
+### 4.0 What changed vs. the spec below (read this — the spec is now history)
+
+The plan under-specified one thing that turned out to be load-bearing:
+**on a cream canvas a mid-tone pastel cannot carry text.** So every accent
+became a *two-part* token — a pastel for fills/tints and a deep ink for
+text and icons. Three places needed it:
+
+| Pastel (fills only) | Ink (text/icons) | Where |
+|---|---|---|
+| `brand.gold` #E8A643 — **2.05:1 on cream, never text** | `brand.amber` #8A621D (`--amber`) | all 26 former `text-brand-gold` sites |
+| `category.<c>` | `category.<c>-ink` (nested `{DEFAULT, ink}` in tailwind) | labels, dots, filled filter pill |
+| tile tint bg | tile tint text | `TINTS` map in FeatureTiles |
+
+Other deltas from the written plan:
+- `--muted` retuned **twice** → final `86 110 121` (#566E79). The spec's
+  #647C85 was 4.25:1; it must pass on the *darkest* surface it lands on
+  (the `bg-brand-navy/5` empty-state panels), not just the open canvas.
+- `CATEGORY_META.hex` was still raw Tailwind defaults (#EA580C etc.) —
+  active filter chips were 3.56:1. Now the deep inks, with `text-brand-cream`.
+- VerseScene: the sky runs **deep pre-dawn lagoon at the zenith**, not
+  pastel all the way up — a fully pastel top left the greeting at 3.9:1.
+  Text colour therefore flips by band (cream up top, ink from the middle).
+  The **dawn haze** div (`top-[6%] bottom-[20%]`, radial 0.72→0.48→0) is
+  load-bearing: without it the verse's first line is 3.6:1. Footer
+  controls sit on the *ridge*, not the gold band, so they get a scrim and
+  go cream — an ink icon there was 1.8:1.
+- Certificate became light **morning parchment** (not the app's sunrise) —
+  a top-to-bottom sunrise can't carry ink text at every stop.
+- `lib/utils/verseImage.ts` (share-as-image canvas) was NOT in the plan
+  but paints the same scene — redrawn to match, haze included.
+- Progress bar / counter chip in the scene deviate from the plan (gold bar
+  on a white/25 track; porcelain counter pill) because the planned values
+  were invisible against what's actually behind them.
+
+### 4.0.1 Verification harness (reuse it)
+
+A scripted WCAG-AA audit was run over every route at 375/768/1440: it walks
+text nodes, composites ancestor backgrounds, and reports anything under
+4.5:1 (3:1 for large text). **Gotcha:** a naive version returns zero
+failures because `body` has a `background-image` — the walk must stop at
+BODY/HTML and treat the canvas as #FBF6EE. Elements over a *real* gradient
+(the scene, the certificate) can't be composited and are counted
+separately; those were checked by replaying the gradient stack into a
+`<canvas>` and sampling pixels. Final state: **0 failures on every route.**
+
+<details>
+<summary>Original plan (superseded — kept for context)</summary>
+
+## 4. ~~IN PROGRESS~~: “Morning Mercies” pastel redesign
 
 **User request:** app still “too basic”; apply pastel colors app-wide from
 their palette — Nectarine `#D7897F`, Pêche `#F9B95C`, Menthe `#96C7B3`,
@@ -175,13 +234,7 @@ with hex vars).
     — VerseScene/certificate intentionally keep a few; everything else should
     be tokenized. Also verify `text-brand-cream/70` spots read well (ink pills).
 
-### 4.3 Working-tree state RIGHT NOW (uncommitted!)
-
-- `frontend/tailwind.config.ts` — **steps DONE**: brand→rgb-triplet
-  `<alpha-value>` consumers, `pastel` palette, pastel category colors, tinted
-  morning shadows. ⚠️ **Build is currently broken-by-design** until
-  `globals.css` vars become triplets (step 1). Do step 1 next.
-- Everything else on `main` @ `c6ee8ff` (both remotes in sync).
+### 4.3 ~~Working-tree state~~ (resolved — all steps landed in `b655ed7`)
 
 ### 4.4 Verify → ship runbook (after steps 1-9)
 
@@ -201,6 +254,8 @@ cd frontend && npx vercel deploy --prod --yes           # frontend only (no back
 ```
 Verify prod: curl / (200), og meta, one chat POST via
 https://lightpathsda.vercel.app/api/v1/chat. Update memory design-decision file.
+
+</details>
 
 ## 5. Hard-won gotchas (do not relearn)
 
@@ -237,6 +292,19 @@ https://lightpathsda.vercel.app/api/v1/chat. Update memory design-decision file.
     `workflow` scope.
 13. Verify deploys with a JS-executing browser — curl 200 + CSS grep once
     missed a total client crash.
+14. **Editing `tailwind.config.ts` needs a dev-server RESTART.** New colour
+    keys silently don't compile until then — the class is emitted, resolves
+    to nothing, and the element inherits its parent's colour. It looks like
+    a styling bug, not a build-cache bug. (`text-brand-amber` rendering as
+    body slate cost a diagnostic detour.)
+15. **Never `npm run build` while `npm run dev` is running on the same
+    `.next`.** The prod build replaces the dev chunks and the running dev
+    server starts serving an unstyled page. Stop the preview first.
+16. A contrast audit that walks ancestor `background-image` bails on
+    *every* element, because `body` has one. Stop the walk at BODY/HTML.
+17. `sed -E 's|a(x|y)b|...|'` — a `|` delimiter collides with alternation
+    ("RE error: parentheses not balanced"). Use `#` as the delimiter. BSD
+    sed also has no `\b`; `bg-white/5\b` silently matches nothing.
 
 ## 6. Key file map (redesign-relevant)
 
