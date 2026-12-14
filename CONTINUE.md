@@ -287,6 +287,18 @@ backend/app/db/migrations/010_…sql            drops onboarding comprehension_r
 9. `lib/data/sabbath-quarter.ts` still holds **Q3-2026**; refresh it for the
    current quarter from the Adventech API.
 
+**Unverified (needs a real device):**
+
+10. **Service worker registration could not be confirmed.** `/sw.js` is served
+    correctly in production (200, `application/javascript`, v5 content), but
+    the Claude in-app browser pane blocks SW registration outright — proof:
+    registering a deliberately non-existent script returns the *same* "unknown
+    error occurred when fetching the script" instead of the "bad HTTP response
+    code (404)" a working environment would give. So offline mode is untested
+    since the redesign. Confirm on a real phone: install the PWA, load a Bible
+    chapter, go offline, reload. SW bugs have caused white-screen crashes here
+    before (gotcha 4), so do not assume.
+
 ## 9. User preferences (standing)
 
 - Mobile-first is sacred (98% phone users, low-end Android / 3G Sierra Leone).
