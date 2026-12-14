@@ -1,7 +1,7 @@
 """
 app/api/v1/sermon.py — Sermon Builder.
 
-  POST /sermon/generate   device-scoped, rate limit 10/day (§15.2)
+  POST /sermon/generate   device-scoped, rate limit 10/day per peer IP (§15.2)
 
 NOTE: no `from __future__ import annotations` here — it breaks FastAPI body
 introspection under the slowapi decorator (see the chat.py regression).

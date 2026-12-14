@@ -93,12 +93,18 @@ export default function BiblePage() {
         </Link>
       )}
 
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Find a book…"
-        className="w-full rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
-      />
+      <div>
+        <label htmlFor="book-search" className="mb-2 block text-[11px] font-bold uppercase tracking-[0.13em] text-brand-amber">
+          Find a book
+        </label>
+        <input
+          id="book-search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Start typing Genesis, John, Romans…"
+          className="w-full rounded-xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+        />
+      </div>
 
       {testaments.map(({ key, label }) => {
         const books = filtered.filter((b) => b.testament === key);

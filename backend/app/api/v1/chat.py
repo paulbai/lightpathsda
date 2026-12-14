@@ -2,10 +2,10 @@
 app/api/v1/chat.py — Core RAG Q&A endpoints.
 
   POST /chat                  non-streaming JSON answer (strict guarantee)
-  GET  /chat/stream           SSE token stream
+  POST /chat/stream           SSE token stream
   GET  /chat/history/{id}     conversation history (device-scoped)
 
-All require a valid X-Device-ID (get_device_id). Rate limit: 20/hour/device
+All require a valid X-Device-ID (get_device_id). Rate limit: 20/hour/peer IP
 (Technical Architecture §15.2). Every persisted answer carries its citations;
 every suppressed/flagged answer is written to audit_logs.
 """
@@ -13,13 +13,11 @@ every suppressed/flagged answer is written to audit_logs.
 import json
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from app.db.queries import audit as audit_q
 from app.db.queries import sessions as sessions_q
-from fastapi import HTTPException
-
 from app.dependencies import get_device_id
 from app.models.domain import ChatTurn
 from app.models.request import ChatRequest, FeedbackRequest
@@ -120,17 +118,16 @@ def _persist_and_respond(
     )
 
 
-@router.get("/stream")
+@router.post("/stream")
 @limiter.limit("20/hour")
 def chat_stream(
     request: Request,
-    query: str,
-    session_id: Optional[str] = None,
-    mode: str = "qa",
+    body: ChatRequest,
     device_id: str = Depends(get_device_id),
 ) -> StreamingResponse:
-    """SSE token stream. Retrieval is gated before the first token is sent."""
-    sid = _ensure_session(device_id, session_id, mode)
+    """SSE stream whose answer is validated before its first token is sent."""
+    query = body.query
+    sid = _ensure_session(device_id, body.session_id, body.mode)
     history = _history_turns(device_id, sid)
     sessions_q.add_message(sid, "user", query)
 
@@ -156,18 +153,20 @@ def chat_stream(
             return
 
         accumulated: list[str] = []
-        final_citations = None
         flag_type = None
         flag_detail = None
         suppressed_text = None
         retrieved = None
         try:
-            for event in pipeline.stream_answer(query, mode=mode, history=history):
+            for event in pipeline.stream_answer(query, mode=body.mode, history=history):
                 etype = event.get("type")
+                if etype == "done":
+                    # The route appends persistence metadata first, then emits
+                    # the sole terminal frame for a consistent SSE contract.
+                    continue
                 if etype == "token":
                     accumulated.append(event["value"])
                 elif etype == "citations":
-                    final_citations = event["value"]
                     flag_type = event.get("flag_type")
                 elif etype == "flagged":
                     flag_type = event.get("flag_type")
@@ -180,14 +179,13 @@ def chat_stream(
             flag_type = "out_of_scope"
             flag_detail = "No chunk cleared the similarity threshold."
             yield sse({"type": "flagged", "flag_type": flag_type, "value": suppressed_text, "session_id": sid})
-            yield sse({"type": "done", "session_id": sid})
 
         # Persist + audit after the stream completes.
         answer = suppressed_text if suppressed_text is not None else "".join(accumulated)
         flagged = flag_type is not None
         msg = sessions_q.add_message(
             sid, "assistant", answer,
-            citations=None,  # citations already streamed; resolver objects not rebuilt here
+            citations=None,  # citations were already sent in the SSE response
             is_flagged=flagged, flag_reason=flag_type,
         )
         if flag_type:
@@ -198,8 +196,13 @@ def chat_stream(
             )
         # Final frame: hand the client the persisted message id (for feedback).
         yield sse({"type": "saved", "message_id": msg["id"], "session_id": sid})
+        yield sse({"type": "done", "session_id": sid})
 
-    return StreamingResponse(event_stream(), media_type="text/event-stream")
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.post("/feedback", response_model=APIResponse)

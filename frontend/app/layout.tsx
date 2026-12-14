@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FBF6EE",
+  themeColor: "#F7F2E9",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -52,6 +52,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${lora.variable}`}>
       <body className="font-sans antialiased text-brand-slate">
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         <Providers>{children}</Providers>
       </body>
     </html>

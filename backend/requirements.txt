@@ -36,3 +36,6 @@ posthog==3.*
 
 # -- Test client (used by tests/integration via FastAPI TestClient) --------
 httpx==0.27.*
+
+# -- Quality gate (used by .github/workflows/ci.yml) ------------------------
+ruff==0.6.*

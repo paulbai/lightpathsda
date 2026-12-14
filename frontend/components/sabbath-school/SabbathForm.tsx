@@ -35,10 +35,11 @@ export function SabbathForm({
         className="space-y-3"
       >
         <div>
-          <label className="mb-1 block text-sm font-medium text-brand-navy">
+          <label htmlFor="lesson-title" className="mb-1 block text-sm font-medium text-brand-navy">
             Lesson title
           </label>
           <input
+            id="lesson-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. The Sabbath, Righteousness by Faith"
@@ -46,10 +47,11 @@ export function SabbathForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-brand-navy">
+          <label htmlFor="quarterly-theme" className="mb-1 block text-sm font-medium text-brand-navy">
             Quarterly theme <span className="text-muted">(optional)</span>
           </label>
           <input
+            id="quarterly-theme"
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
             placeholder="e.g. Worship, The Great Controversy"

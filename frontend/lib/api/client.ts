@@ -1,8 +1,8 @@
 // lib/api/client.ts
 //
-// Every API call includes the X-Device-ID header (Technical Architecture §5.3).
-// All functions in lib/api/* call apiFetch — never fetch() directly — so the
-// device header is attached in exactly one place.
+// Device-scoped API calls include X-Device-ID. Public catalogue reads use
+// publicFetch instead, keeping an unnecessary persistent identifier off those
+// requests.
 import { getDeviceId } from "@/lib/device/identity";
 
 // API base resolution:
@@ -26,6 +26,18 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
     headers: {
       "Content-Type": "application/json",
       ...(deviceId ? { "X-Device-ID": deviceId } : {}),
+      ...options.headers,
+    },
+  });
+}
+
+/** Fetch a public resource without a device identifier or browser cookies. */
+export async function publicFetch(path: string, options: RequestInit = {}) {
+  return fetch(`${apiBase()}${path}`, {
+    ...options,
+    credentials: "omit",
+    headers: {
+      "Content-Type": "application/json",
       ...options.headers,
     },
   });

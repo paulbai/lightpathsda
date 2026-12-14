@@ -1,5 +1,5 @@
 /*
-  LightPath SDA — service worker (v3).
+  LightPath SDA — service worker (v5).
 
   Strategy (deploy-safe):
   * Navigations (HTML): NETWORK-FIRST, falling back to cache only when
@@ -11,7 +11,7 @@
   * Calendar API: stale-while-revalidate (24h-ish freshness is fine).
   * Chat/API: untouched — always network.
 */
-const CACHE = "lightpath-v4";
+const CACHE = "lightpath-v5";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -34,6 +34,10 @@ self.addEventListener("fetch", (event) => {
 
   // Never intercept chat / streaming.
   if (url.pathname.includes("/chat")) return;
+
+  // Admin pages may be session-protected. Never retain their HTML (or a
+  // historic token-bearing URL) in Cache Storage.
+  if (url.pathname.startsWith("/admin")) return;
 
   // Pages: network-first; cached copy only as an offline fallback.
   if (request.mode === "navigate") {

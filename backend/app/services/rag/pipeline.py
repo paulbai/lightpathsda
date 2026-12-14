@@ -14,16 +14,16 @@ Ties every stage together (Technical Architecture §7.3):
       -> post-response guardrails (zero citations / out-of-range / pastoral)
       -> resolve citations for the Chain of Evidence
 
-Both a non-streaming (generate_answer) and a streaming (stream_answer) entry
-point are provided. The strict anti-hallucination guarantee is fully enforced
-on the non-streaming path; the streaming path gates on retrieval BEFORE any
-token is sent and validates after [DONE], emitting a flag if validation fails.
+Both a non-streaming (generate_answer) and an SSE-compatible (stream_answer)
+entry point are provided. The streaming path buffers model output until the
+same post-response validation used by generate_answer has succeeded, then
+emits safe token chunks. No raw model token reaches a user before validation.
 """
 
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Iterator, Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterator, Optional
 
 from app.config import settings
 from app.models.domain import ChatTurn, Citation, RetrievedChunk
@@ -185,9 +185,9 @@ def stream_answer(
         {"type": "flagged", "flag_type": "...", "value": NOT_FOUND}  on failure
         {"type": "done"}                          always last
 
-    Retrieval is gated BEFORE the first token (so streamed text always has
-    corpus backing); the citation/flag decision is made after the full answer
-    is accumulated.
+    Retrieval and post-response validation happen before the first token. The
+    resulting safe answer is chunked into token-style events for the existing
+    SSE client protocol.
     """
     chunks = _gate_retrieval(query, mode)  # raises before any token is sent
 
@@ -197,7 +197,6 @@ def stream_answer(
 
         for piece in local_backend.stream_answer(chunks):
             accumulated.append(piece)
-            yield {"type": "token", "value": piece}
     else:
         context = _assemble_context(chunks)
         system_prompt = PROMPT_BY_MODE.get(mode, BASE_SYSTEM_PROMPT)
@@ -209,7 +208,6 @@ def stream_answer(
         ) as stream:
             for text in stream.text_stream:
                 accumulated.append(text)
-                yield {"type": "token", "value": text}
 
     raw = "".join(accumulated)
     post = guardrails.check_post_response(raw, num_retrieved=len(chunks))
@@ -223,9 +221,17 @@ def stream_answer(
             "retrieved_chunks": [c.model_dump() for c in chunks],
         }
     else:
+        for piece in _safe_token_chunks(post.text):
+            yield {"type": "token", "value": piece}
         yield {
             "type": "citations",
             "value": [c.model_dump() for c in resolve_citations(chunks)],
             "flag_type": post.flag_type,
         }
     yield {"type": "done"}
+
+
+def _safe_token_chunks(text: str, size: int = 64) -> Iterator[str]:
+    """Emit bounded chunks only after the complete response has been approved."""
+    for start in range(0, len(text), size):
+        yield text[start : start + size]

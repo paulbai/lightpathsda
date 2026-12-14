@@ -50,7 +50,7 @@ python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 cp ../.env.example .env            # fill in secrets (LOCAL_MODE=false)
 
-npx supabase db push              # apply migrations 001–008
+npx supabase db push              # apply migrations 001–010
 python scripts/seed/seed_calendar.py
 python scripts/seed/seed_study_tracks.py
 # Phase 0 corpus — KJV is public domain and ready now (needs OpenAI+Pinecone keys):
@@ -60,6 +60,11 @@ python scripts/ingest/ingest_bible.py         # embed + upsert to Pinecone 'bibl
 
 uvicorn app.main:app --reload --port 8000
 ```
+
+Before a production deploy, set `RATE_LIMIT_STORAGE_URI` to shared Redis and
+restrict `FORWARDED_ALLOW_IPS` to the hosting provider's trusted ingress
+addresses. The backend will not start in production with process-local limiter
+storage.
 
 Health check: `GET /health`. API base: `/api/v1`.
 
@@ -71,7 +76,8 @@ Health check: `GET /health`. API base: `/api/v1`.
 4. All SQL lives in `db/migrations/` or `db/queries/`.
 5. Every user-data query filters `WHERE device_id = $1`.
 6. Calendar + study-track / onboarding listings are fully public.
-7. No login page, no register page, no auth middleware on user routes.
+7. No user login, registration, or auth middleware on user routes; `/admin/login`
+   exchanges the administrator secret for a short-lived HttpOnly session.
 8. Fonts self-hosted in `/public/fonts/` — never from a CDN.
 ```
 ```

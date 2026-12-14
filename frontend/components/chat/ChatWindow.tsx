@@ -93,6 +93,16 @@ export function ChatWindow() {
       ]);
       setPending(false);
       stream.reset();
+    } else if (stream.status === "cancelled") {
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: "I stopped that response. You can ask another question whenever you’re ready.",
+        },
+      ]);
+      setPending(false);
+      stream.reset();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stream.status, pending]);
@@ -160,8 +170,8 @@ export function ChatWindow() {
 
       {/* Pinned above the mobile tab bar (safe-area aware for iPhone home
           indicators); normal flow bottom on desktop. */}
-      <div className="sticky bottom-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))] z-20 pt-2 md:bottom-4">
-        <QueryInput onSend={send} disabled={pending} />
+      <div className="sticky bottom-[calc(5rem+max(0.75rem,env(safe-area-inset-bottom)))] z-20 pt-2 lg:bottom-4">
+        <QueryInput onSend={send} disabled={pending} onCancel={pending ? stream.stop : undefined} />
       </div>
     </div>
   );

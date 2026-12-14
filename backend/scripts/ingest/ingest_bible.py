@@ -110,9 +110,10 @@ def _embed_batch(client, texts: list[str]) -> list[list[float]]:
 
 def embed_and_upsert(chunks: list[dict]) -> int:
     """Embed chunks and upsert to Pinecone. Requires OPENAI + PINECONE keys."""
-    from app.config import settings
     from openai import OpenAI
     from pinecone import Pinecone, ServerlessSpec
+
+    from app.config import settings
 
     openai_client = OpenAI(api_key=settings.OPENAI_API_KEY)
     pc = Pinecone(api_key=settings.PINECONE_API_KEY)

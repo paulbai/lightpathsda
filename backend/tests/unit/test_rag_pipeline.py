@@ -40,3 +40,40 @@ def test_assemble_context_numbers_chunks():
     context = pipeline._assemble_context(chunks)
     assert "[1]" in context and "[2]" in context
     assert "Alpha." in context and "Beta." in context
+
+
+def test_streaming_never_emits_unvalidated_model_text(monkeypatch):
+    """A zero-citation response is suppressed before its first SSE token."""
+
+    class FakeStream:
+        text_stream = iter(["An unvalidated answer without a source marker."])
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    class FakeMessages:
+        @staticmethod
+        def stream(**_kwargs):
+            return FakeStream()
+
+    class FakeAnthropic:
+        messages = FakeMessages()
+
+    chunk = RetrievedChunk(
+        chunk_id="chunk-1",
+        text="Source text",
+        score=0.95,
+        source_tier="bible",
+        metadata={},
+    )
+    monkeypatch.setattr(pipeline.settings, "LOCAL_MODE", False)
+    monkeypatch.setattr(pipeline, "_gate_retrieval", lambda *_args: [chunk])
+    monkeypatch.setattr(pipeline, "_anthropic", lambda: FakeAnthropic())
+
+    events = list(pipeline.stream_answer("What does this mean?"))
+
+    assert [event["type"] for event in events] == ["flagged", "done"]
+    assert all("unvalidated" not in event.get("value", "") for event in events)

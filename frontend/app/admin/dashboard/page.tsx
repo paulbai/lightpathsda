@@ -1,6 +1,5 @@
 "use client";
-// Admin dashboard (Technical Architecture §12). Token-gated by middleware;
-// links re-carry the token for client navigations.
+// Admin dashboard (Technical Architecture §12). Session-gated by proxy.ts.
 import { adminHref } from "@/lib/admin";
 
 export default function AdminDashboard() {

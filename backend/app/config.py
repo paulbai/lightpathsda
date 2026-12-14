@@ -13,7 +13,7 @@ appear in any NEXT_PUBLIC_* variable or any frontend file.
 
 from __future__ import annotations
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     FASTAPI_ENV: str = "development"
     ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
     ADMIN_SECRET_TOKEN: str = ""
+    # Shared limiter storage is mandatory in production so a fresh process
+    # cannot reset an attacker's quota. Use memory:// only for local work.
+    RATE_LIMIT_STORAGE_URI: str = "memory://"
+    ADMIN_SESSION_TTL_SECONDS: int = 8 * 60 * 60
 
     # -- Local dev mode -----------------------------------------------------
     # When true, the app runs with NO external services: a local in-memory
@@ -93,6 +97,18 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @model_validator(mode="after")
+    def _require_shared_rate_limit_storage_in_production(self) -> "Settings":
+        if (
+            self.FASTAPI_ENV.lower() == "production"
+            and not self.LOCAL_MODE
+            and self.RATE_LIMIT_STORAGE_URI == "memory://"
+        ):
+            raise ValueError(
+                "RATE_LIMIT_STORAGE_URI must use shared Redis storage in production."
+            )
+        return self
 
 
 settings = Settings()  # import this everywhere

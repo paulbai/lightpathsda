@@ -15,13 +15,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // "Morning Mercies" theme — pastel dawn. Values are RGB triplets in
+        // Theme: archival bone paper + oxidised copper. Values are RGB triplets in
         // CSS variables (globals.css) so Tailwind alpha modifiers work
         // (bg-brand-navy/10 etc.). Semantics:
         //   navy  -> ink (deep lagoon text / solid pills)
         //   slate -> body text          muted -> secondary text
-        //   gold  -> the lamp: FILLS AND GLOWS ONLY (2:1 on cream — never text)
-        //   amber -> the lamp's ink: gold-family text and icons on light
+        //   gold  -> the lamp: FILLS AND GLOWS ONLY (never text — fails AA)
+        //   amber -> the lamp's ink: copper-family text and icons on light
         //   cream -> text on ink/gold pills
         brand: {
           navy: "rgb(var(--ink) / <alpha-value>)",
@@ -31,17 +31,10 @@ const config: Config = {
           slate: "rgb(var(--body) / <alpha-value>)",
           muted: "rgb(var(--muted) / <alpha-value>)",
         },
-        // The pastel accent family (Nectarine / Pêche / Menthe / Lagune).
-        pastel: {
-          rose: "#D7897F",
-          peach: "#F9B95C",
-          mint: "#96C7B3",
-          lagoon: "#6398A9",
-        },
         // Calendar categories. Same two-part system as the feature tiles: the
-        // DEFAULT is the pastel used as a fill/tint, `-ink` is the deep partner
-        // used for any text or dot on a light surface. The pastels are
-        // mid-tone, so they never carry text themselves.
+        // DEFAULT is the mid-tone used as a fill/tint, `-ink` is the deep
+        // partner used for any text or dot on a light surface. The mid-tones
+        // never carry text themselves.
         category: {
           prayer: { DEFAULT: "#5F82C4", ink: "#3C5A96" },
           youth: { DEFAULT: "#DE8A50", ink: "#9A5220" },

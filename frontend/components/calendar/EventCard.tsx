@@ -38,7 +38,9 @@ export function EventCard({ event }: { event: CalendarEvent }) {
             </span>
           )}
         </div>
-        <p className="mt-0.5 truncate font-display text-[15px] text-brand-navy">{event.title}</p>
+        <p className="mt-0.5 line-clamp-2 font-display text-[15px] leading-tight text-brand-navy">
+          {event.title}
+        </p>
         {event.offering_destination ? (
           <p className="truncate text-xs text-muted">{event.offering_destination}</p>
         ) : (

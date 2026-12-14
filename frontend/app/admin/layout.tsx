@@ -1,5 +1,5 @@
-// app/admin/layout.tsx — admin shell. Access is enforced by middleware.ts
-// (X-Admin-Token). No user accounts, no role columns — just the token gate.
+// app/admin/layout.tsx — admin shell. Access is enforced by proxy.ts using a
+// short-lived session; no user accounts or role columns are introduced.
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-5xl p-5 sm:p-8">

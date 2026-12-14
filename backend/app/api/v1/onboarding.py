@@ -9,10 +9,10 @@ Stage teaching content lives in the frontend (device-first, works offline);
 the backend records progress so it survives if the corpus/UX evolves.
 """
 
-from typing import Literal, Optional
+from typing import Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.db.queries import progress as progress_q
 from app.dependencies import get_device_id
@@ -22,9 +22,10 @@ router = APIRouter(prefix="/onboarding", tags=["onboarding"])
 
 
 class OnboardingProgressRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     stage_id: int = Field(ge=1, le=9)
     status: Literal["not_started", "in_progress", "completed"]
-    comprehension_responses: Optional[dict] = None
 
 
 @router.get("/stages", response_model=APIResponse)
@@ -45,7 +46,5 @@ def update_progress(
     body: OnboardingProgressRequest,
     device_id: str = Depends(get_device_id),
 ) -> APIResponse:
-    row = progress_q.upsert_onboarding_progress(
-        device_id, body.stage_id, body.status, body.comprehension_responses
-    )
+    row = progress_q.upsert_onboarding_progress(device_id, body.stage_id, body.status)
     return APIResponse(success=True, data=row)

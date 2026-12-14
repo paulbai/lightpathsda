@@ -35,3 +35,19 @@ def test_out_of_corpus_is_suppressed():
     ).json()["data"]
     assert r["flagged"] is True
     assert r["citations"] == []
+
+
+def test_stream_accepts_a_post_body_and_does_not_accept_a_query_string():
+    streamed = client.post(
+        "/api/v1/chat/stream",
+        headers=HEADERS,
+        json={"query": "Why is Saturday the Sabbath?", "mode": "qa"},
+    )
+
+    assert streamed.status_code == 200
+    assert streamed.headers["cache-control"] == "no-store, no-transform"
+    assert streamed.text.rfind('"type": "saved"') < streamed.text.rfind('"type": "done"')
+    assert client.get(
+        "/api/v1/chat/stream?query=Why+is+Saturday+the+Sabbath%3F",
+        headers=HEADERS,
+    ).status_code == 405

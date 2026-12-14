@@ -9,7 +9,6 @@ filters by device_id. study_tracks and onboarding_stages are PUBLIC catalogues
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Optional
 
 from app.db.client import get_supabase
 
@@ -43,14 +42,12 @@ def upsert_onboarding_progress(
     device_id: str,
     stage_id: int,
     status: str,
-    comprehension_responses: Optional[dict] = None,
 ) -> dict:
     """Upsert on the composite (device_id, stage_id) key — device-scoped."""
     sb = get_supabase()
     now = datetime.now(timezone.utc).isoformat()
     fields = {
         "status": status,
-        "comprehension_responses": comprehension_responses,
         "completed_at": now if status == "completed" else None,
         "updated_at": now,
     }
@@ -70,11 +67,11 @@ def upsert_onboarding_progress(
             .eq("stage_id", stage_id)
             .execute()
         )
-        return result.data[0]
+        return _without_reflections(result.data[0])
     result = sb.table("onboarding_progress").insert(
         {"device_id": device_id, "stage_id": stage_id, **fields}
     ).execute()
-    return result.data[0]
+    return _without_reflections(result.data[0])
 
 
 def get_onboarding_progress(device_id: str) -> list[dict]:
@@ -85,4 +82,9 @@ def get_onboarding_progress(device_id: str) -> list[dict]:
         .eq("device_id", device_id)  # mandatory device scope
         .execute()
     )
-    return result.data or []
+    return [_without_reflections(row) for row in result.data or []]
+
+
+def _without_reflections(row: dict) -> dict:
+    """Defence in depth for rows created before migration 010 is deployed."""
+    return {key: value for key, value in row.items() if key != "comprehension_responses"}

@@ -83,7 +83,11 @@ export default function JournalPage() {
             add();
           }}
         >
+          <label htmlFor="journal-reflection" className="mb-2 block text-sm font-medium text-brand-navy">
+            Today&apos;s reflection
+          </label>
           <textarea
+            id="journal-reflection"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={3}

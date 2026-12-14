@@ -1,87 +1,118 @@
-// components/home/FeatureTiles.tsx — the hub. Porcelain tiles to every feature,
-// each carrying one colour of the morning palette so the grid reads as a
-// stacked set of pastel cards rather than ten identical gold squares.
+// components/home/FeatureTiles.tsx — the home desk's deliberately grouped paths.
+//
+// The old 10-card grid made a Bible, a private prayer, and a calendar event look
+// equally urgent. These groups give the hub a real reading order: study first,
+// prepare what you will share, then keep the parts of your life that matter.
 import Link from "next/link";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
 
-type Tint = "rose" | "peach" | "mint" | "lagoon" | "gold";
+type Accent = "peach" | "lagoon" | "mint" | "rose" | "gold";
 
-interface Tile {
-  href?: string;
+interface PathTile {
+  href: string;
   icon: IconName;
   label: string;
   desc: string;
-  tint: Tint;
-  badge?: string; // little gold count chip, like a lantern tag
+  accent: Accent;
+  detail?: string;
+  badge?: string;
+  featured?: boolean;
 }
 
-// Literal class strings — Tailwind's JIT only sees classes it can read whole,
-// so these must never be built by interpolation. Each pairing is checked to
-// clear 3:1 (icon glyph) against the tinted porcelain behind it.
-const TINTS: Record<Tint, string> = {
-  rose: "bg-[#D7897F]/25 text-[#B05F55]",
-  peach: "bg-[#F9B95C]/30 text-[#A9701E]",
-  mint: "bg-[#96C7B3]/35 text-[#3F7D64]",
-  lagoon: "bg-[#6398A9]/30 text-[#3E6B7A]",
-  gold: "bg-brand-gold/25 text-brand-amber",
+interface PathGroup {
+  label: string;
+  prompt: string;
+  tiles: PathTile[];
+}
+
+const ACCENTS: Record<Accent, { surface: string; icon: string; line: string }> = {
+  peach: { surface: "bg-[#D3A15D]/[0.13]", icon: "text-[#754817]", line: "bg-[#B87831]" },
+  lagoon: { surface: "bg-[#4A7787]/[0.12]", icon: "text-[#234D5C]", line: "bg-[#3B6B7B]" },
+  mint: { surface: "bg-[#769881]/[0.14]", icon: "text-[#375D45]", line: "bg-[#5C7D68]" },
+  rose: { surface: "bg-[#B56558]/[0.11]", icon: "text-[#7B3F36]", line: "bg-[#A95749]" },
+  gold: { surface: "bg-brand-gold/[0.18]", icon: "text-brand-amber", line: "bg-brand-gold" },
 };
 
-const TILES: Tile[] = [
-  { href: "/bible", icon: "bible", label: "The Bible", desc: "KJV & WEB · reads offline", tint: "peach", badge: "66" },
-  { href: "/chat", icon: "chat", label: "Ask", desc: "Cited answers from Scripture", tint: "lagoon" },
-  { href: "/sabbath-school", icon: "book", label: "Sabbath School", desc: "This week's lesson, prepared", tint: "mint" },
-  { href: "/sermon", icon: "scroll", label: "Sermon Builder", desc: "A framework in minutes", tint: "rose" },
-  { href: "/onboarding", icon: "path", label: "New Believer Path", desc: "Nine gentle stages", tint: "gold", badge: "9" },
-  { href: "/study-plan", icon: "check", label: "Study Plans", desc: "Topics, week by week", tint: "mint", badge: "8" },
-  { href: "/library", icon: "library", label: "Library", desc: "Beliefs, EGW, Manual", tint: "lagoon", badge: "28" },
-  { href: "/prayer", icon: "prayer", label: "Prayer", desc: "Requests & answers", tint: "rose" },
-  { href: "/calendar", icon: "calendar", label: "Calendar", desc: "GC special days 2026", tint: "peach", badge: "56" },
-  { href: "/journal", icon: "journal", label: "Journal", desc: "Private reflections", tint: "mint" },
+const GROUPS: PathGroup[] = [
+  {
+    label: "Open the Word",
+    prompt: "Read, ask, and prepare for this week.",
+    tiles: [
+      { href: "/bible", icon: "bible", label: "The Bible", desc: "KJV & WEB, ready offline", accent: "peach", detail: "66 books", badge: "66", featured: true },
+      { href: "/chat", icon: "chat", label: "Ask", desc: "Evidence-led answers", accent: "lagoon" },
+      { href: "/sabbath-school", icon: "book", label: "Sabbath School", desc: "Prepare this week’s lesson", accent: "mint" },
+    ],
+  },
+  {
+    label: "Carry it forward",
+    prompt: "Turn understanding into a plan and a message.",
+    tiles: [
+      { href: "/sermon", icon: "scroll", label: "Sermon Builder", desc: "Shape a grounded framework", accent: "rose" },
+      { href: "/study-plan", icon: "check", label: "Study Plans", desc: "Build a steady rhythm", accent: "mint", badge: "8" },
+      { href: "/onboarding", icon: "path", label: "New Believer Path", desc: "Nine gentle foundations", accent: "gold", badge: "9" },
+    ],
+  },
+  {
+    label: "Keep close",
+    prompt: "The library, your prayers, and your local rhythm.",
+    tiles: [
+      { href: "/library", icon: "library", label: "Library", desc: "Beliefs, EGW, and more", accent: "lagoon", badge: "28" },
+      { href: "/prayer", icon: "prayer", label: "Prayer", desc: "Hold requests with care", accent: "rose" },
+      { href: "/calendar", icon: "calendar", label: "Calendar", desc: "Church days and offerings", accent: "peach", badge: "56" },
+      { href: "/journal", icon: "journal", label: "Journal", desc: "Private reflections", accent: "mint" },
+    ],
+  },
 ];
 
-function TileInner({ tile }: { tile: Tile }) {
-  const disabled = !tile.href;
+function PathCard({ tile }: { tile: PathTile }) {
+  const accent = ACCENTS[tile.accent];
   return (
-    <div
-      className={`glass flex h-full flex-col gap-2.5 rounded-3xl p-4 transition ${
-        disabled ? "opacity-55" : "active:translate-y-px hover:shadow-glass-lg"
-      }`}
+    <Link
+      href={tile.href}
+      className={`group relative min-h-[132px] overflow-hidden rounded-[1.35rem] border border-[rgba(187,163,127,0.28)] p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-glass-lg active:translate-y-px ${
+        tile.featured ? "col-span-2 sm:col-span-1 sm:row-span-2 sm:min-h-[250px]" : ""
+      } ${accent.surface}`}
     >
-      <span
-        className={`relative flex h-10 w-10 items-center justify-center rounded-2xl shadow-soft ${
-          disabled ? "bg-brand-muted/15 text-brand-muted" : TINTS[tile.tint]
-        }`}
-      >
-        <Icon name={tile.icon} size={20} />
-        {tile.badge && (
-          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#43300F] shadow-lamp">
-            {tile.badge}
-          </span>
-        )}
-      </span>
-      <div>
-        <p className="text-[15px] font-semibold leading-tight text-brand-navy">{tile.label}</p>
-        <p className="mt-0.5 text-[12px] leading-snug text-muted">{tile.desc}</p>
+      <span className={`absolute inset-x-0 top-0 h-1 ${accent.line}`} aria-hidden="true" />
+      <div className={`flex ${tile.featured ? "flex-col" : "items-start justify-between gap-3"}`}>
+        <span className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/60 ${accent.icon} shadow-soft`}>
+          <Icon name={tile.icon} size={20} />
+          {tile.badge && (
+            <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#19272D] shadow-lamp">
+              {tile.badge}
+            </span>
+          )}
+        </span>
+        {tile.featured && <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-brand-amber">Daily reading</span>}
+        {!tile.featured && <Icon name="chevron-right" size={17} className="text-brand-muted transition-transform group-hover:translate-x-0.5" />}
       </div>
-    </div>
+      <div className={tile.featured ? "mt-10" : "mt-5"}>
+        <p className={`font-display text-brand-navy ${tile.featured ? "text-2xl" : "text-[17px]"}`}>{tile.label}</p>
+        <p className={`mt-1 leading-snug text-brand-slate ${tile.featured ? "max-w-[14rem] text-sm" : "text-[12.5px]"}`}>{tile.desc}</p>
+        {tile.detail && <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-amber">{tile.detail}</p>}
+      </div>
+    </Link>
   );
 }
 
 export function FeatureTiles() {
   return (
-    <nav aria-label="Features" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {TILES.map((tile) =>
-        tile.href ? (
-          <Link key={tile.label} href={tile.href} className="h-full">
-            <TileInner tile={tile} />
-          </Link>
-        ) : (
-          <div key={tile.label} aria-disabled="true" className="h-full">
-            <TileInner tile={tile} />
+    <nav aria-label="Study paths" className="space-y-9">
+      {GROUPS.map((group) => (
+        <section key={group.label} aria-labelledby={`path-${group.label}`}>
+          <div className="feature-section-label mb-3">
+            <div>
+              <h2 id={`path-${group.label}`} className="font-sans text-[11px] font-bold tracking-[0.14em] text-brand-amber uppercase">{group.label}</h2>
+              <p className="mt-1 normal-case tracking-normal text-muted">{group.prompt}</p>
+            </div>
+            <span aria-hidden="true" className="h-px w-12 bg-brand-navy/15" />
           </div>
-        ),
-      )}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {group.tiles.map((tile) => <PathCard key={tile.href} tile={tile} />)}
+          </div>
+        </section>
+      ))}
     </nav>
   );
 }

@@ -1,45 +1,21 @@
 "use client";
-// lib/admin.ts — admin token handling + fetch.
+// lib/admin.ts — authenticated admin navigation + fetch.
 //
-// middleware.ts gates every /admin request on ?token= (or header). The pages
-// capture the token from the URL, keep it for the session, and re-append it to
-// intra-admin links (client navigations also pass through the middleware).
+// Authentication is held in an HttpOnly cookie established by /admin/login.
+// The browser never stores, appends, or sends the raw static token again.
 import { apiUrl } from "@/lib/api/client";
 
-const KEY = "lp_admin_token";
-
-export function captureAdminToken(): string {
-  if (typeof window === "undefined") return "";
-  const fromUrl = new URLSearchParams(window.location.search).get("token");
-  if (fromUrl) {
-    try {
-      sessionStorage.setItem(KEY, fromUrl);
-    } catch {
-      /* session storage blocked */
-    }
-    return fromUrl;
-  }
-  try {
-    return sessionStorage.getItem(KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
 export function adminHref(path: string): string {
-  const token = captureAdminToken();
-  return token ? `${path}?token=${encodeURIComponent(token)}` : path;
+  return path;
 }
 
 export async function adminFetch(path: string, options: RequestInit = {}) {
-  const token = captureAdminToken();
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const res = await fetch(apiUrl(path), {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Admin-Token": token,
-      ...options.headers,
-    },
+    credentials: "include",
+    headers,
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.success) {

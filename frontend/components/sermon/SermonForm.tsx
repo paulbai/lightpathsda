@@ -70,8 +70,9 @@ export function SermonForm({
         </p>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-brand-navy">Topic</label>
+          <label htmlFor="sermon-topic" className="mb-1 block text-sm font-medium text-brand-navy">Topic</label>
           <input
+            id="sermon-topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="e.g. Assurance of Salvation, Forgiveness"
@@ -79,10 +80,11 @@ export function SermonForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-brand-navy">
+          <label htmlFor="sermon-scripture" className="mb-1 block text-sm font-medium text-brand-navy">
             Bible verses
           </label>
           <input
+            id="sermon-scripture"
             value={scripture}
             onChange={(e) => setScripture(e.target.value)}
             placeholder="e.g. Romans 8:28–39; John 14:1–3"
@@ -90,10 +92,11 @@ export function SermonForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-brand-navy">
+          <label htmlFor="sermon-context" className="mb-1 block text-sm font-medium text-brand-navy">
             Context / occasion
           </label>
           <textarea
+            id="sermon-context"
             value={context}
             onChange={(e) => setContext(e.target.value)}
             rows={2}
@@ -105,8 +108,9 @@ export function SermonForm({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-brand-navy">Audience</label>
+            <label htmlFor="sermon-audience" className="mb-1 block text-sm font-medium text-brand-navy">Audience</label>
             <select
+              id="sermon-audience"
               value={audience}
               onChange={(e) => setAudience(e.target.value as SermonAudience)}
               className={inputCls}
@@ -117,8 +121,9 @@ export function SermonForm({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-brand-navy">Length</label>
+            <label htmlFor="sermon-length" className="mb-1 block text-sm font-medium text-brand-navy">Length</label>
             <select
+              id="sermon-length"
               value={length}
               onChange={(e) => setLength(e.target.value as SermonLength)}
               className={inputCls}

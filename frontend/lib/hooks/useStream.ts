@@ -9,7 +9,7 @@ import { useCallback, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api/client";
 import type { Citation, FeatureMode } from "@/types/domain";
 
-type StreamStatus = "idle" | "streaming" | "done" | "error";
+type StreamStatus = "idle" | "streaming" | "done" | "error" | "cancelled";
 
 interface FlaggedEvent {
   flag_type?: string;
@@ -33,7 +33,12 @@ export function useStream() {
     setStatus("idle");
   }, []);
 
-  const stop = useCallback(() => abortRef.current?.abort(), []);
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+    // Aborting fetch does not itself settle React state. Without this explicit
+    // transition, a caller can remain pending forever after cancelling.
+    setStatus("cancelled");
+  }, []);
 
   const start = useCallback(
     async (query: string, opts: { sessionId?: string | null; mode?: FeatureMode } = {}) => {
@@ -45,11 +50,14 @@ export function useStream() {
       const ac = new AbortController();
       abortRef.current = ac;
 
-      const qs = new URLSearchParams({ query, mode: opts.mode ?? "qa" });
-      if (opts.sessionId) qs.set("session_id", opts.sessionId);
-
       try {
-        const res = await apiFetch(`/api/v1/chat/stream?${qs.toString()}`, {
+        const res = await apiFetch("/api/v1/chat/stream", {
+          method: "POST",
+          body: JSON.stringify({
+            query,
+            mode: opts.mode ?? "qa",
+            ...(opts.sessionId ? { session_id: opts.sessionId } : {}),
+          }),
           signal: ac.signal,
         });
         if (!res.ok || !res.body) throw new Error(`stream failed (${res.status})`);
@@ -103,6 +111,7 @@ export function useStream() {
         setStatus((s) => (s === "streaming" ? "done" : s));
       } catch (err) {
         if ((err as { name?: string })?.name !== "AbortError") setStatus("error");
+        else setStatus((current) => (current === "streaming" ? "cancelled" : current));
       }
     },
     [],

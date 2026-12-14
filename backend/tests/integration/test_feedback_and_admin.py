@@ -34,18 +34,28 @@ def test_cannot_rate_another_devices_message():
 
 # -- Onboarding progress ------------------------------------------------------
 def test_onboarding_progress_upsert_and_read():
+    reflection = "I am working through a private concern."
+    rejected = client.post(
+        "/api/v1/onboarding/progress",
+        headers=H,
+        json={"stage_id": 1, "status": "completed", "comprehension_responses": {"0": reflection}},
+    )
+    assert rejected.status_code == 422
+
     r = client.post(
         "/api/v1/onboarding/progress",
         headers=H,
-        json={"stage_id": 1, "status": "completed", "comprehension_responses": {"0": "grace"}},
+        json={"stage_id": 1, "status": "completed"},
     )
     assert r.status_code == 200
+    assert "comprehension_responses" not in r.json()["data"]
     # Upsert: same stage again updates rather than duplicates.
     client.post("/api/v1/onboarding/progress", headers=H, json={"stage_id": 1, "status": "completed"})
     rows = client.get("/api/v1/onboarding/progress", headers=H).json()["data"]
     stage_one = [x for x in rows if x["stage_id"] == 1]
     assert len(stage_one) == 1
     assert stage_one[0]["status"] == "completed"
+    assert "comprehension_responses" not in stage_one[0]
 
 
 def test_onboarding_progress_requires_device():

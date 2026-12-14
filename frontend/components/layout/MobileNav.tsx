@@ -11,8 +11,8 @@ export function MobileNav() {
   const items = NAV_ITEMS.filter((i) => i.mobile);
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 md:hidden">
-      <div className="glass-strong mx-auto flex max-w-md items-center justify-around rounded-3xl px-2 py-2 shadow-glass-lg">
+    <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 lg:hidden">
+      <div className="mx-auto flex max-w-md items-center justify-around rounded-[1.55rem] border border-white/10 bg-[#16242A]/95 px-2 py-2 text-[#C5D0CB] shadow-glass-lg backdrop-blur-xl">
         {items.map((item) => {
           const active = isNavActive(pathname, item.href);
           return (
@@ -20,13 +20,13 @@ export function MobileNav() {
               key={item.href}
               href={item.href}
               aria-label={item.label}
-              className={`flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-[10px] transition ${
-                active ? "text-brand-navy" : "text-brand-muted"
+              className={`flex min-w-[52px] flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[10px] transition ${
+                active ? "text-[#FAF6EE]" : "text-[#AABAB4]"
               }`}
             >
               <span
                 className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
-                  active ? "bg-brand-gold/25 text-brand-amber shadow-lamp" : ""
+                  active ? "bg-[#EAC077]/20 text-[#F0C87E] shadow-lamp" : ""
                 }`}
               >
                 <Icon name={item.icon} size={20} />

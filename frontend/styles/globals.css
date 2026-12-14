@@ -3,11 +3,10 @@
 @tailwind utilities;
 
 /*
-  LightPath SDA — "Morning Mercies".
-  Third act of the brand story: the lamp carried through the night arrives at
-  dawn (Lamentations 3:22-23 — "new every morning"). A warm shell-white canvas
-  washed with pastel morning light, porcelain surfaces with colour-tinted
-  shadows, deep-lagoon ink, and one glowing accent — the lamp.
+  LightPath SDA — "Scriptorium".
+  A serious study instrument, not a lifestyle dashboard: dense midnight ink,
+  archival bone paper, oxidised copper, and mineral blue. The contrast between
+  the quiet page and one lit reading surface carries the brand.
   Performance-tuned for low-end Android: gradients + transform/opacity
   animation only; backdrop-blur is opt-in.
 
@@ -18,28 +17,35 @@
 
 :root {
   /* Semantic tokens (consumed by tailwind's brand.* colors) */
-  --ink: 44 74 86;      /* #2C4A56 headings & primary text — deep lagoon ink */
-  --body: 76 102 114;   /* #4C6672 body text */
-  /* Secondary text. Tuned against the *darkest* surface it lands on — the
-     bg-brand-navy/5 empty-state panels — not just the open canvas: 4.6:1
-     there, 5.1:1 on porcelain. Lighter than --body, but not by much; that
-     headroom is what AA costs on a cream canvas. */
-  --muted: 86 110 121;  /* #566E79 */
-  --gold: 232 166 67;   /* #E8A643 the lamp — FILLS AND GLOWS ONLY */
-  --amber: 138 98 29;   /* #8A621D the lamp's ink — text/icons on light (5.1:1) */
-  --deep: 251 246 238;  /* #FBF6EE text on ink/gold pills */
+  --ink: 25 39 45;      /* #19272D — ink on paper */
+  --body: 59 72 73;     /* #3B4849 — readable long-form copy */
+  --muted: 84 96 95;    /* #54605F — 4.6:1 on the darkest local surface */
+  --gold: 190 126 55;   /* #BE7E37 — lit copper, fills/glow only */
+  --amber: 115 67 27;   /* #73431B — copper ink for text/icons */
+  --deep: 250 246 238;  /* #FAF6EE — light text on dark ink */
 
-  --canvas-0: #fbf6ee; /* shell white, the morning canvas */
+  --canvas-0: #ece6db; /* archival bone paper */
+  /* A real product needs a material language in addition to a palette. These
+     component tokens make the app feel like a study folio with layered paper,
+     not a collection of interchangeable rounded cards. */
+  --paper: 255 252 246;
+  --paper-low: 238 230 216;
+  --rule: 161 146 120;
+  --river: 53 95 110;
+  --leaf: 83 109 92;
+  --clay: 161 81 65;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
 
-  --glass-bg: rgba(255, 253, 248, 0.82);
-  --glass-bg-strong: rgba(255, 253, 248, 0.94);
-  --glass-border: rgba(180, 150, 110, 0.25);
+  --glass-bg: rgba(255, 252, 246, 0.82);
+  --glass-bg-strong: rgba(255, 252, 246, 0.95);
+  --glass-border: rgba(125, 105, 76, 0.25);
 }
 
 @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
   :root {
-    --glass-bg: rgba(255, 253, 248, 0.65);
-    --glass-bg-strong: rgba(255, 253, 248, 0.82);
+    --glass-bg: rgba(255, 252, 246, 0.68);
+    --glass-bg-strong: rgba(255, 252, 246, 0.86);
   }
 }
 
@@ -61,15 +67,14 @@
     font-feature-settings: "cv11", "ss01";
     min-height: 100dvh;
     background-color: var(--canvas-0);
-    /* Morning light on shell white: peach warming the top-right, mint settling
-       into the bottom-left, a breath of rose through the middle and cool
-       lagoon at the zenith. */
+    /* Fibrous archive paper, a cool mineral wash, and a single copper glow.
+       This is intentionally quieter than the study content. */
     background-image:
-      radial-gradient(90% 55% at 88% -6%, rgba(249, 185, 92, 0.25), transparent 62%),
-      radial-gradient(85% 55% at 6% 104%, rgba(150, 199, 179, 0.22), transparent 60%),
-      radial-gradient(70% 45% at 44% 46%, rgba(215, 137, 127, 0.12), transparent 66%),
-      radial-gradient(60% 40% at 18% -4%, rgba(99, 152, 169, 0.10), transparent 58%),
-      linear-gradient(180deg, #fdf9f3 0%, var(--canvas-0) 100%);
+      radial-gradient(70% 46% at 98% -4%, rgba(190,126,55,0.17), transparent 64%),
+      radial-gradient(62% 52% at 0% 108%, rgba(53,95,110,0.11), transparent 64%),
+      linear-gradient(90deg, rgba(78,66,49,0.025) 1px, transparent 1px),
+      linear-gradient(180deg, #f7f2e9 0%, var(--canvas-0) 100%);
+    background-size: auto, auto, 24px 24px, auto;
     background-attachment: fixed;
   }
 
@@ -82,8 +87,8 @@
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #f6d9a0;
-    box-shadow: 0 0 8px 2px rgba(232, 166, 67, 0.35);
+    background: #f2c579;
+    box-shadow: 0 0 8px 2px rgba(190, 126, 55, 0.35);
     pointer-events: none;
     opacity: 0;
   }
@@ -101,12 +106,26 @@
   h1, h2, h3, h4 {
     font-family: var(--font-lora), Georgia, serif;
     color: rgb(var(--ink));
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
 
   ::selection {
     background: rgba(232, 166, 67, 0.32);
     color: rgb(var(--ink));
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [tabindex]:not([tabindex="-1"]) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgba(232, 166, 67, 0.72);
+    outline-offset: 3px;
   }
 }
 
@@ -114,19 +133,23 @@
   /* Porcelain card: warm white, a fired-clay hairline, morning-tinted shadow
      (lagoon depth + a whisper of rose) — never flat grey. */
   .glass {
-    background: var(--glass-bg);
+    background:
+      linear-gradient(115deg, rgba(255,255,255,0.72), transparent 38%),
+      var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow:
-      0 8px 26px -12px rgba(99, 152, 169, 0.30),
-      0 2px 8px -3px rgba(215, 137, 127, 0.12),
+      0 12px 26px -18px rgba(25, 39, 45, 0.34),
+      0 2px 7px -4px rgba(115, 67, 27, 0.14),
       inset 0 1px 0 rgba(255, 255, 255, 0.9);
   }
   .glass-strong {
-    background: var(--glass-bg-strong);
+    background:
+      linear-gradient(115deg, rgba(255,255,255,0.78), transparent 42%),
+      var(--glass-bg-strong);
     border: 1px solid var(--glass-border);
     box-shadow:
-      0 20px 50px -16px rgba(99, 152, 169, 0.36),
-      0 6px 16px -8px rgba(215, 137, 127, 0.14),
+      0 22px 50px -22px rgba(25, 39, 45, 0.4),
+      0 6px 16px -8px rgba(115, 67, 27, 0.15),
       inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
   @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
@@ -146,7 +169,7 @@
     border: 1px solid rgba(180, 150, 110, 0.28);
     color: rgb(var(--ink));
     box-shadow:
-      0 6px 16px -8px rgba(99, 152, 169, 0.32),
+      0 7px 16px -10px rgba(25, 39, 45, 0.3),
       inset 0 1px 0 rgba(255, 255, 255, 0.95);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
@@ -155,16 +178,28 @@
     box-shadow: inset 0 2px 6px rgba(74, 106, 118, 0.18);
   }
 
+  .btn-soft:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 10px 22px -12px rgba(99, 152, 169, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
   /* Primary action — the lamp itself. Warm, glowing, unmistakable. */
   .btn-gold {
-    background: linear-gradient(180deg, #f6c46b 0%, #e59b33 100%);
+    background: linear-gradient(180deg, #eec075 0%, #d59a54 100%);
     color: #43300f;
-    box-shadow: 0 0 16px rgba(232, 166, 67, 0.32), 0 8px 22px -8px rgba(232, 166, 67, 0.5);
+    box-shadow: 0 0 16px rgba(190, 126, 55, 0.28), 0 8px 22px -8px rgba(115, 67, 27, 0.38);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .btn-gold:active {
     transform: translateY(1px);
     box-shadow: 0 0 10px rgba(232, 166, 67, 0.28);
+  }
+
+  .btn-gold:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px rgba(232, 166, 67, 0.38), 0 12px 24px -10px rgba(232, 166, 67, 0.58);
   }
 
   /* Form field on the porcelain surface. */
@@ -179,12 +214,123 @@
   }
   .field-surface:focus {
     outline: none;
-    border-color: rgba(232, 166, 67, 0.7);
-    box-shadow: inset 0 2px 6px rgba(74, 106, 118, 0.10), 0 0 0 3px rgba(232, 166, 67, 0.22);
+    border-color: rgba(190, 126, 55, 0.78);
+    box-shadow: inset 0 2px 6px rgba(25,39,45,0.10), 0 0 0 3px rgba(190,126,55,0.18);
   }
 
   .text-muted {
     color: rgb(var(--muted));
+  }
+
+  .skip-link {
+    position: fixed;
+    z-index: 100;
+    left: 1rem;
+    top: -5rem;
+    border-radius: 999px;
+    background: rgb(var(--ink));
+    color: rgb(var(--deep));
+    padding: 0.7rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition: top 0.16s ease;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  .page-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: rgb(var(--amber));
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .page-kicker::before {
+    content: "";
+    height: 1px;
+    width: 1.6rem;
+    background: currentColor;
+  }
+
+  .page-title {
+    font-size: clamp(2rem, 4vw, 3.45rem);
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .folio-rule {
+    position: relative;
+  }
+  .folio-rule::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-top: 1.25rem;
+    background: linear-gradient(90deg, rgba(187,163,127,0.58), rgba(187,163,127,0.08) 72%, transparent);
+  }
+
+  .editorial-surface {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 100% 0, rgba(249,185,92,0.16), transparent 27%),
+      linear-gradient(135deg, rgba(255,255,255,0.78), rgba(255,252,247,0.62));
+    border: 1px solid rgba(187,163,127,0.32);
+    box-shadow:
+      0 22px 44px -28px rgba(44,74,86,0.32),
+      inset 0 1px 0 rgba(255,255,255,0.96);
+  }
+
+  .editorial-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.65;
+    background: linear-gradient(90deg, transparent 0 94%, rgba(187,163,127,0.14) 94% 94.2%, transparent 94.2%);
+  }
+
+  .nav-rail {
+    position: relative;
+  }
+  .nav-rail::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(234,192,119,0.34) 12%, rgba(234,192,119,0.34) 88%, transparent);
+  }
+
+  .nav-item {
+    position: relative;
+    transition: color 0.16s ease, transform 0.16s ease, background-color 0.16s ease;
+  }
+  .nav-item:hover { transform: translateX(2px); }
+  .nav-item[data-active="true"]::before {
+    content: "";
+    position: absolute;
+    left: -0.15rem;
+    height: 1.9rem;
+    width: 0.2rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #f5c467, #d58d2c);
+    box-shadow: 0 0 12px rgba(232,166,67,0.38);
+  }
+
+  .feature-section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: rgb(var(--muted));
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 }
 

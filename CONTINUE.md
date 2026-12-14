@@ -1,8 +1,12 @@
 # LightPath SDA — Session Handoff (CONTINUE.md)
 
-> **Read this first in a new session.** It contains the full project state, the
-> in-progress **"Morning Mercies" pastel redesign** (spec + step-by-step), the
-> deploy runbook, and every hard-won gotcha. Persistent memory also points here.
+> **Read this first in a new session.** Full project state, the shipped design
+> system, the deploy runbook, and every hard-won gotcha. Persistent memory
+> points here.
+>
+> **Last updated: 2026-12-14**, on the deploy of the bone/copper redesign +
+> admin-cookie auth. Everything below reflects what is actually on `main` and
+> in production as of that date.
 
 ---
 
@@ -11,8 +15,8 @@
 **LightPath SDA** — AI-powered Seventh-day Adventist knowledge platform for
 Sierra Leone / West Africa. **No accounts ever**: identity = client-generated
 `device_id` (UUID v4) in localStorage, sent as `X-Device-ID`; every user-data
-query filters by it. Only `/admin` is gated (X-Admin-Token). Source-of-truth
-docs: `../files/LightPath_SDA_PRD_MVP_v1.md` + `_Technical_Architecture.md`.
+query filters by it. Only `/admin` is gated. Source-of-truth docs:
+`../files/LightPath_SDA_PRD_MVP_v1.md` + `_Technical_Architecture.md`.
 
 ## 2. Live URLs & repos
 
@@ -20,18 +24,20 @@ docs: `../files/LightPath_SDA_PRD_MVP_v1.md` + `_Technical_Architecture.md`.
 |---|---|
 | **Production app** | https://lightpathsda.vercel.app (Vercel project `lightpathsda`, root = `frontend/`) |
 | **Production API** | https://lightpath-sda-api.vercel.app (Vercel project `lightpath-sda-api`, root = repo root, Python fn `api/index.py`, LOCAL_MODE) |
-| Vercel team (personal) | `paulbais-projects` / team_IhW7v7XpjC4LldSYAYWmPQ43 — **never** use `--scope paulbai` (rejected) or org `open-hubb` |
+| Vercel team (personal) | `paulbais-projects` / `team_IhW7v7XpjC4LldSYAYWmPQ43` — **never** use `--scope paulbai` (rejected) or org `open-hubb` |
 | **Public repo** | github.com/paulbai/lightpathsda (git remote `public`) |
 | Private repo | github.com/paulbai/lightpath-sda (git remote `origin`) — **push BOTH remotes every time** |
 | Local run | backend: `cd backend && source venv/bin/activate && LOCAL_MODE=true uvicorn app.main:app --reload --port 8000 --host 0.0.0.0` · frontend: `cd frontend && npm run dev`. Phone on same WiFi: `http://<mac-ip>:3000` (apiBase auto-targets `<hostname>:8000` on http). |
-| Deploy | `npx vercel deploy --prod --yes` from repo root (backend) or `frontend/` (frontend). **Never pipe deploy output through `grep -m1`** (SIGPIPE killed a deploy once). |
+| Deploy | `npx vercel deploy --prod --yes` from `frontend/` (app) or repo root (API). **Never pipe deploy output through `grep -m1`** (SIGPIPE killed a deploy once). |
+| Dev-server preview | `.claude/launch.json` defines `lightpath-frontend` (npm run dev, cwd `frontend`, port 3000). |
 
 ## 3. Everything already built & live (all verified)
 
-- **Home “hub”**: hero verse scene (24 KJV verses, 60s auto-advance, swipe,
+- **Home "hub"**: hero verse scene (24 KJV verses, 60s auto-advance, swipe,
   daily rotation, share-as-image via canvas, TTS listen), Sabbath chip
   (**Fri 18:00 → Sat 18:00 window** — user's explicit rule; countdown ≤26h),
-  feature tiles w/ count badges, upcoming-events strip.
+  editorial tile groups ("Open the Word" / "Carry it Forward") with a featured
+  Bible card and count badges, upcoming-events strip, floating dark dock.
 - **Bible**: full KJV + WEB (public domain), 66 books each in
   `frontend/public/bible/{kjv,web}/`, edition toggle, offline via SW,
   continue-reading, TTS. Manifest: `lib/data/bible-manifest.ts` (generated).
@@ -45,219 +51,122 @@ docs: `../files/LightPath_SDA_PRD_MVP_v1.md` + `_Technical_Architecture.md`.
 - **Ask (chat)**: SSE streaming w/ retrieval gated pre-token, Chain of Evidence
   citations, 👍/👎 rating (KPI), history restored on reload, crisis redirect +
   anti-hallucination suppression + audit_logs.
-- **Sabbath School**: current official quarter **Q3-2026 “First and Second
-  Corinthians”** (13 week chips, this-week highlight, tap→prefill) from the
+- **Sabbath School**: current official quarter **Q3-2026 "First and Second
+  Corinthians"** (13 week chips, this-week highlight, tap→prefill) from the
   open Adventech API (`sabbath-school.adventech.io/api/v2/en/quarterlies/…`,
-  `-er` = Easy Reading). Data: `lib/data/sabbath-quarter.ts` (refresh quarterly).
-  6-section cited lesson package; edit/reorder/delete sections; copy/save/print.
+  `-er` = Easy Reading). Data: `lib/data/sabbath-quarter.ts` (**refresh
+  quarterly — this is now stale, see §8**). 6-section cited lesson package;
+  edit/reorder/delete sections; copy/save/print.
 - **Sermon Builder**: flexible inputs — topic / scripture / context, any ≥1
   (model_validator). Local extractive composer + production Claude path.
 - **New Believer Path**: 9 interactive stages (content in
-  `lib/data/onboarding-content.ts`, ⚠️ pastoral review), reflections on-device,
-  progress mirrored to backend, printable dawn certificate.
+  `lib/data/onboarding-content.ts`, ⚠️ pastoral review), reflections on-device
+  **only** (see migration 010), progress mirrored to backend, printable
+  certificate.
 - **Study Plans** (8 tracks), **Prayer** (answered section), **Journal**,
   **Saved** (lessons+sermons, editable), **Calendar** (56 events 2026, filters,
-  reminders persisted server-side), **Admin** (calendar CRUD + audit queue;
-  needs ADMIN_SECRET_TOKEN in BOTH envs; `/admin/dashboard?token=…`).
+  reminders persisted server-side), **Admin** (calendar CRUD + audit queue).
 - **PWA/marketing**: icons/OG generated from SVG via `qlmanage` + `sips`
   (Playwright/Chrome NOT installed), full OG/Twitter meta, per-route titles
-  (11 segment layouts), manifest, SW v3.
-- **Backend**: FastAPI, 8 migrations + 009_feedback, LOCAL_MODE (in-memory DB
-  `app/db/memory_client.py` + lexical RAG `services/rag/local/`), **56 tests**
-  (`cd backend && python -m pytest` — venv needs `httpx`).
+  (11 segment layouts), manifest, **SW v5**.
+- **Backend**: FastAPI, migrations through **010**, LOCAL_MODE (in-memory DB
+  `app/db/memory_client.py` + lexical RAG `services/rag/local/`), **62 tests**
+  (`cd backend && venv/bin/pytest -q`).
+- **Frontend tests**: vitest, **10 tests / 6 files** (`cd frontend && npm test`).
+  ESLint is on the **flat config** (`eslint.config.mjs`; the old
+  `.eslintrc.json` is deleted).
 - KJV Pinecone ingest script ready (`backend/scripts/ingest/fetch_kjv.py` +
   `ingest_bible.py --dry-run` works keyless).
 
-**Blocked (need user input):** real AI keys (Anthropic/OpenAI/Pinecone) + KJV
-ingest run; Supabase/Railway production stack; VAPID push delivery; PostHog/
-Sentry; `gh auth refresh -s workflow` for CI (workflow files on disk,
-excluded via `.git/info/exclude`); NKJV/EGW-rest/Church-Manual/Hymnal licensing.
+## 4. Design system — "archival bone paper + oxidised copper" (CURRENT)
 
-## 4. ✅ DONE (2026-08-08): “Morning Mercies” pastel redesign
+Shipped 2026-12-14. This **supersedes** the earlier "Lamplit Night" (dark) and
+"Morning Mercies" (pastel dawn) themes. Do not resurrect either; the pastel
+`pastel.*` Tailwind tokens have been deleted.
 
-**Status:** all 10 steps below are implemented and verified; committed as
-`b655ed7`. **NOT yet pushed or deployed** — the sandbox blocked
-`git push` / `npx vercel deploy`. Next session (or the user) runs:
-```bash
-cd "/Users/pabai/Documents/SDA AI/lightpath-sda" && git push public main && git push origin main
-cd frontend && npx vercel deploy --prod --yes
+### 4.1 Tokens (`frontend/styles/globals.css`)
+
+CSS vars are **RGB triplets**, not hex — `tailwind.config.ts` maps them through
+`rgb(var(--x) / <alpha-value>)`, and a hex string silently kills every `/NN`
+alpha modifier (gotcha 7).
+
+```css
+--ink: 25 39 45;        /* #19272D  headings, text on light, text on copper */
+--body: 59 72 73;       /* #3B4849  body copy */
+--muted: 84 96 95;      /* #54605F  secondary (AA-tuned, do not lighten) */
+--gold: 190 126 55;     /* #BE7E37  FILLS AND GLOWS ONLY — never text */
+--amber: 115 67 27;     /* #73431B  copper INK: gold-family text/icons */
+--deep: 250 246 238;    /* #FAF6EE  text on ink/copper pills */
+--canvas-0: #ece6db;    /* archival bone paper */
+--paper: 255 252 246;  --paper-low: 238 230 216;  --rule: 161 146 120;
+--river: 53 95 110;    --leaf: 83 109 92;         --clay: 161 81 65;
 ```
-Then verify prod with a JS-executing browser (gotcha 13), not just curl.
 
-### 4.0 What changed vs. the spec below (read this — the spec is now history)
+Body background is `linear-gradient(180deg, #f7f2e9 0%, var(--canvas-0) 100%)`,
+so `themeColor` = `#F7F2E9` (page top) and manifest `background_color` =
+`#ECE6DB` (splash). Keep those three in step.
 
-The plan under-specified one thing that turned out to be load-bearing:
-**on a cream canvas a mid-tone pastel cannot carry text.** So every accent
-became a *two-part* token — a pastel for fills/tints and a deep ink for
-text and icons. Three places needed it:
+### 4.2 The two-part token rule (the load-bearing idea)
 
-| Pastel (fills only) | Ink (text/icons) | Where |
-|---|---|---|
-| `brand.gold` #E8A643 — **2.05:1 on cream, never text** | `brand.amber` #8A621D (`--amber`) | all 26 former `text-brand-gold` sites |
-| `category.<c>` | `category.<c>-ink` (nested `{DEFAULT, ink}` in tailwind) | labels, dots, filled filter pill |
-| tile tint bg | tile tint text | `TINTS` map in FeatureTiles |
+On a pale canvas a mid-tone accent **cannot carry text**. Every accent is a
+pair: a mid-tone for fills/tints and a deep ink for any text, icon or dot on
+a light surface.
 
-Other deltas from the written plan:
-- `--muted` retuned **twice** → final `86 110 121` (#566E79). The spec's
-  #647C85 was 4.25:1; it must pass on the *darkest* surface it lands on
-  (the `bg-brand-navy/5` empty-state panels), not just the open canvas.
-- `CATEGORY_META.hex` was still raw Tailwind defaults (#EA580C etc.) —
-  active filter chips were 3.56:1. Now the deep inks, with `text-brand-cream`.
-- VerseScene: the sky runs **deep pre-dawn lagoon at the zenith**, not
-  pastel all the way up — a fully pastel top left the greeting at 3.9:1.
-  Text colour therefore flips by band (cream up top, ink from the middle).
-  The **dawn haze** div (`top-[6%] bottom-[20%]`, radial 0.72→0.48→0) is
-  load-bearing: without it the verse's first line is 3.6:1. Footer
-  controls sit on the *ridge*, not the gold band, so they get a scrim and
-  go cream — an ink icon there was 1.8:1.
-- Certificate became light **morning parchment** (not the app's sunrise) —
-  a top-to-bottom sunrise can't carry ink text at every stop.
-- `lib/utils/verseImage.ts` (share-as-image canvas) was NOT in the plan
-  but paints the same scene — redrawn to match, haze included.
-- Progress bar / counter chip in the scene deviate from the plan (gold bar
-  on a white/25 track; porcelain counter pill) because the planned values
-  were invisible against what's actually behind them.
+- gold → `brand.gold` (fill) + `brand.amber` (ink)
+- the 7 calendar categories → `category.<name>` (fill) + `category.<name>-ink`
+- feature-tile accents → `ACCENTS` map in `FeatureTiles.tsx`
+  (`surface` tint / `icon` ink / `line` rule)
 
-### 4.0.1 Verification harness (reuse it)
+### 4.3 Primary button
 
-A scripted WCAG-AA audit was run over every route at 375/768/1440: it walks
-text nodes, composites ancestor backgrounds, and reports anything under
-4.5:1 (3:1 for large text). **Gotcha:** a naive version returns zero
-failures because `body` has a `background-image` — the walk must stop at
-BODY/HTML and treat the canvas as #FBF6EE. Elements over a *real* gradient
-(the scene, the certificate) can't be composited and are counted
-separately; those were checked by replaying the gradient stack into a
-`<canvas>` and sampling pixels. Final state: **0 failures on every route.**
+`.btn-gold` is `linear-gradient(180deg, #eec075 0%, #d59a54 100%)` with
+`#43300F` text — worst case **5.14:1**. It was previously
+`#d59a54 → #ad6426`, which put the text at **2.77:1** over the lower half of
+the gradient. **A contrast audit that composites `background-color` cannot see
+this** — gradients are a `background-image`, so the element is skipped. Check
+gradient-backed text by hand (sample the gradient at 0/25/50/75/100%).
 
-<details>
-<summary>Original plan (superseded — kept for context)</summary>
+### 4.4 Verification harness (reuse it)
 
-## 4. ~~IN PROGRESS~~: “Morning Mercies” pastel redesign
+The contrast audit lives at `/private/tmp/.../scratchpad/audit.js` in the
+session that wrote it; re-create it as needed. Shape:
 
-**User request:** app still “too basic”; apply pastel colors app-wide from
-their palette — Nectarine `#D7897F`, Pêche `#F9B95C`, Menthe `#96C7B3`,
-Lagune `#6398A9` — freedom granted to adapt for a religious app. Wants “best
-design ever”.
+1. Walk ancestors compositing `background-color` over the known canvas
+   `[236,230,219]`. **Stop at BODY/HTML** or `body`'s own gradient makes every
+   element bail (gotcha 16).
+2. Skip any element whose ancestor chain has a non-`none` `background-image`;
+   count them and check those separately by hand.
+3. Require 4.5:1, or 3:1 when `fontSize ≥ 24px` or `≥18.66px && weight ≥ 700`.
+4. Drive all routes **without reloading** by clicking the sidebar `a[href]`
+   links — client-side nav keeps your injected `window.__audit` alive. A full
+   `navigate` wipes it and you re-inject every time.
+5. Run at **375 / 768 / 1440**. Also assert
+   `documentElement.scrollWidth <= innerWidth + 1`.
 
-**Concept:** third act of the brand story. Cream-glass → **Lamplit Night**
-(current, dark) → **Morning Mercies**: the lamp carried through the night
-arrives at dawn (Lam 3:22-23 “new every morning”). Warm shell-white canvas
-washed with pastel morning light; **porcelain** cards with colour-tinted
-shadows; deep-lagoon ink text; the gold lamp stays the ONE glowing accent;
-each feature gets its own pastel identity (like the user's stacked palette
-cards). Hero scene becomes full sunrise (same mountains + gold lamplit trail).
+Last run (2026-12-14): **0 failures on 12 routes × 3 widths**, no horizontal
+scroll anywhere.
 
-### 4.1 Token spec (final values)
+## 5. Admin authentication (changed — read before touching `/admin`)
 
-CSS vars in `globals.css` become **RGB TRIPLETS** (e.g. `--ink: 44 74 86;`)
-because tailwind now maps `brand.* = rgb(var(--x) / <alpha-value>)` — this
-makes every `bg-brand-navy/10`-style alpha work correctly (was silently broken
-with hex vars).
+The old `?token=…` URL scheme is **gone**. Current design:
 
-| Var | Value (RGB triplet) | Hex | Role |
-|---|---|---|---|
-| `--ink` | `44 74 86` | #2C4A56 | headings/primary text (deep lagoon ink), solid pills |
-| `--body` | `76 102 114` | #4C6672 | body text |
-| `--muted` | `100 124 133` | #647C85 | secondary text (keep ≥4.5:1 on canvas) |
-| `--gold` | `232 166 67` | #E8A643 | the lamp (amber) |
-| `--deep` | `251 246 238` | #FBF6EE | text on ink/gold pills (user bubble = ink pill + cream text) |
-| canvas | — | #FBF6EE base | body bg + pastel radial washes (peach top-right ~25%, mint bottom-left ~22%, rose mid ~12%, faint lagoon top) |
+- `POST /api/admin/session` takes `{token}`, compares it to
+  `ADMIN_SECRET_TOKEN` in constant time, and sets `lp_admin_session` —
+  **HttpOnly, SameSite=Strict, Secure in prod, 8h TTL**, value
+  `<issuedAt>.<HMAC-SHA256(issuedAt, secret) base64url>`.
+- `DELETE` on the same route clears it.
+- `frontend/proxy.ts` (**replaces the deleted `middleware.ts`**) gates
+  `/admin/:path*`, bypassing only `/admin/login`.
+- `lib/admin-session.ts` is **Web Crypto only**, so the same code runs in the
+  route handler and in the Edge proxy.
+- Backend `require_admin` accepts **either** the signed cookie **or** an
+  `X-Admin-Token` header (for scripts), using `hmac.compare_digest`.
 
-- Porcelain surfaces: `.glass` bg `rgba(255,253,248,0.82)` (blur opt-in
-  `rgba(255,253,248,0.65)`), border `#EDE4D3`-ish (`rgba(180,150,110,0.25)`),
-  `.glass-strong` more opaque.
-- `.btn-gold`: `linear-gradient(180deg,#F6C46B,#E59B33)`, color `#43300F`,
-  lamp glow shadow.
-- `.btn-soft`: porcelain raised (`#FFFDF8→#F4ECDD`), border warm, ink text.
-- `.field-surface`: `rgba(255,253,248,0.85)`, border `rgba(120,100,70,0.25)`,
-  ink text, gold focus ring (keep same class name).
-- Fireflies (`body::before/after`) → soft gold **light motes**: smaller
-  shadow `0 0 8px 2px rgba(232,166,67,0.35)`, keep keyframes.
-- Print vars: update to same ink family (already light-mode).
-- `@supports` block: adjust to porcelain translucent values.
-- tailwind.config **already updated in working tree** (see 4.3): brand →
-  rgb-triplet consumers, `pastel.{rose,peach,mint,lagoon}`, softened category
-  colors, tinted shadows (lagoon+rose), lamp shadow.
+**Everything fails closed**: with `ADMIN_SECRET_TOKEN` unset, `verifyAdminSession`
+and `adminSecretsMatch` both return `false`, so `/admin/*` 403s and login can
+never mint a session. That is the current production state — see §8.
 
-### 4.2 Component-level work list (exact)
-
-1. **`styles/globals.css` — rewrite theme sections** per 4.1 (vars→triplets is
-   MANDATORY or every brand color breaks, since tailwind already expects
-   triplets). Keep: overflow-x clip guard, no-scrollbar, keyframes, print
-   skeleton (update its var values: same ink family + `--deep: 248 244 237`).
-2. **Sed pass** (dark-alpha → ink-tint) across `frontend/{app,components,lib}`
-   `*.tsx` — use `grep -rl | while read` loop (zsh doesn't word-split!):
-   - `bg-white/5` → `bg-brand-navy/5`
-   - `bg-white/10` → `bg-brand-navy/10`
-   - `hover:bg-white/10` → `hover:bg-brand-navy/5`  (run hover FIRST)
-   - `divide-white/10` → `divide-brand-navy/10`
-   - `border-white/10` → `border-brand-navy/10`
-   - `ring-white/20` → `ring-white/80` (Avatar)
-   - `text-[#eccd7c]` → `text-[#8A621D]` (deep amber, ≥4.5:1 on cream)
-   - `text-[#f2ddab]` → handled inside VerseScene edit (leave sed out)
-   - Leave `bg-black/25` chips (scene contrast pockets) alone.
-   - VerseScene’s `border-white/10` will get caught — fine, restyle in step 3.
-3. **`components/home/VerseScene.tsx` — sunrise rewrite**: inline sky gradient
-   → e.g. `#6398A9 0%, #96C7B3 38%, #F9CFA0 62%, #F6C46B 82%, #F0B95C 100%`
-   (tune on sight); stars → few + faint (`opacity *0.4`); sun glow brighter,
-   center ~45% height; clouds `bg-white/40`; mountains → pastel silhouettes
-   (`#6398A9` opac .45, `#54808F` .7, `#3D6170` solid) keep gold dotted trail +
-   lantern; fireflies → motes (`bg-[#f6d9a0]`, softer shadow); greeting/verse
-   text → ink `#243F4B` with soft WHITE glow (`textShadow: 0 2px 16px
-   rgba(255,255,255,.55)`); reference chip keep dark glass (`bg-black/25`,
-   text `#FFE1A6`); sabbath chip → `bg-black/20 text-[#FFE9B0]`; footer
-   buttons `text-[#2C4A56]/60 hover:bg-black/10`; counter chip keep dark;
-   progress track `bg-brand-navy/10`, bar gold; card border `border-white/60`.
-4. **`components/home/FeatureTiles.tsx` — pastel identity per tile**: add
-   `tint` to each tile and a literal class map (JIT-safe):
-   - rose `bg-[#D7897F]/20 text-[#B05F55]`, peach `bg-[#F9B95C]/25
-     text-[#A9701E]`, mint `bg-[#96C7B3]/25 text-[#3F7D64]`, lagoon
-     `bg-[#6398A9]/20 text-[#3E6B7A]`, gold `bg-brand-gold/20 text-[#8A621D]`.
-   - Assignment: Bible=peach, Ask=lagoon, Sabbath School=mint, Sermon=rose,
-     Path=gold, Plans=mint, Library=lagoon, Prayer=rose, Calendar=peach,
-     Journal=mint. Badge stays `bg-brand-gold` w/ `text-[#43300F]`.
-5. **`components/welcome/WelcomeScreen.tsx`**: backdrop gradient → sunrise
-   (same stops as scene, vertical); card is porcelain automatically.
-6. **`app/(main)/onboarding/certificate/page.tsx`**: flip to sunrise gradient +
-   ink text (`#243F4B` on light) — signature lines `border-[#2C4A56]/30`,
-   accent refs `#8A621D`; keep print behavior.
-7. **`app/layout.tsx`** `themeColor: "#FBF6EE"`; **`public/manifest.json`**
-   `background_color`/`theme_color: "#FBF6EE"`.
-8. **Regenerate brand assets** (same qlmanage/sips pipeline — see §5 gotchas):
-   sunrise versions of `icon.svg` + `og.svg` (lamp on pastel dawn; OG text ink
-   `#2C4A56`, chips adapted); outputs: `public/icons/icon-{192,512}.png`,
-   `app/icon.png`, `app/apple-icon.png`, `public/og.png`. For OG remember the
-   **center-in-2400-square + sips crop** trick.
-9. **SW cache bump** in `public/sw.js`: `lightpath-v3` → `lightpath-v4`
-   (assets changed) — navigations already network-first so no breakage.
-10. Check leftovers: `grep -rn "eccd7c\|text-white\|bg-white/" app components`
-    — VerseScene/certificate intentionally keep a few; everything else should
-    be tokenized. Also verify `text-brand-cream/70` spots read well (ink pills).
-
-### 4.3 ~~Working-tree state~~ (resolved — all steps landed in `b655ed7`)
-
-### 4.4 Verify → ship runbook (after steps 1-9)
-
-```bash
-cd frontend && npx tsc --noEmit && npm run build       # must be clean, ≤ budgets
-cd ../backend && python -m pytest -q                    # 56 tests (needs venv+httpx)
-```
-Visual pass (Browser pane): `preview_start {name:"frontend"}` (port 3010,
-launch.json at `SDA AI/.claude/launch.json`), `resize_window` mobile, seed
-localStorage (`lp_device_id`=valid UUIDv4, `lp_display_name`, `lp_disclaimer_shown`),
-screenshot: home, chat (needs local backend on 8000), bible/psalms/23, calendar,
-library, sabbath-school. Check contrast + no horizontal scroll
-(`scrollWidth===innerWidth`). Then:
-```bash
-git add -A && git commit && git push public main && git push origin main
-cd frontend && npx vercel deploy --prod --yes           # frontend only (no backend change)
-```
-Verify prod: curl / (200), og meta, one chat POST via
-https://lightpathsda.vercel.app/api/v1/chat. Update memory design-decision file.
-
-</details>
-
-## 5. Hard-won gotchas (do not relearn)
+## 6. Hard-won gotchas (do not relearn)
 
 1. **zsh does NOT word-split `$VAR`** — `for f in $FILES` breaks; pipe
    `grep -rl … | while read -r f`.
@@ -267,17 +176,23 @@ https://lightpathsda.vercel.app/api/v1/chat. Update memory design-decision file.
 3. **iOS Safari flex min-width**: `<main>` needs `min-w-0` (comment marks it
    load-bearing) + `overflow-x: clip` guard on html/body. Chromium can't repro.
 4. **Service worker**: NEVER cache-first for navigations — v2 did and stale
-   shells 404'd new chunks (“Application error” white screen). v3 =
+   shells 404'd new chunks ("Application error" white screen). v3+ =
    network-first pages, cache-first only immutable (`/_next/static`, fonts,
    icons, `/bible/*`, `/library/egw/*`). Register with `updateViaCache:"none"`.
-5. **Vercel Python runtime path change**: rewrites now hand the ASGI app
-   `/api/index` as the path. Fix in place: rewrite dest carries
-   `?__path=/$1`; `api/index.py` shim restores `scope["path"]`. Keep this.
+5. **Vercel Python runtime path change**: rewrites hand the ASGI app
+   `/api/index` as the path. Fix in place: rewrite dest carries `?__path=/$1`;
+   `api/index.py` shim restores `scope["path"]`. Keep this.
 6. **memory_client has NO SQL defaults** — set fields like `review_status`
    explicitly in queries.
-7. **Tailwind alpha needs triplet vars** (`rgb(var()/…)`); plain-string var
-   colors silently ignore `/NN`. Also only scale values (5,10,15,20…) valid
-   without brackets — `/8`, `/18` don't exist.
+7. **Tailwind alpha needs triplet vars** (`rgb(var() / <alpha-value>)`);
+   plain-string hex vars silently ignore `/NN`. **And bare `/NN` only exists
+   for multiples of 5** — `/11 /12 /13 /14 /18 /88 /92` emit *no CSS at all*,
+   so the element gets no background and the class looks like it was never
+   written. This bug has now been introduced twice. If you need an off-scale
+   alpha, use the **bracket form**: `bg-[#D3A15D]/[0.13]`,
+   `bg-brand-gold/[0.18]`. That compiles (to an 8-digit hex, e.g.
+   `#d3a15d21`) and keeps the exact tuned value. Audit with:
+   `grep -rnoE '\b(bg|text|border|from|to|via|ring|fill|stroke)-[A-Za-z0-9#\[\]._-]+/[0-9]+' --include='*.tsx' app components | awk -F'/' '{if (($NF+0)%5!=0) print}'`
 8. **qlmanage** rasterizes SVG (Chrome/Playwright absent). Non-square SVGs get
    padded to square → design must be vertically centered in a square canvas,
    then `sips -c` crop + `-z` resize. Emoji + Georgia render OK in SVG text.
@@ -285,50 +200,103 @@ https://lightpathsda.vercel.app/api/v1/chat. Update memory design-decision file.
    ALL-CAPS `N. TITLE.` lines (TOC is Title Case; `?` in ch-23 title).
 10. ABSG site is a SPA on the **open Adventech API**
     (`sabbath-school.adventech.io/api/v2/…`; python UA gets 403 on getbible —
-    use curl UA for such fetches).
+    use a curl UA for such fetches).
 11. Sabbath window is **fixed 18:00**, not sunset — user decision; don't
-    “improve”.
-12. Push BOTH git remotes; CI workflow files can't push until user grants
+    "improve".
+12. Push BOTH git remotes; CI workflow files can't push until the user grants
     `workflow` scope.
-13. Verify deploys with a JS-executing browser — curl 200 + CSS grep once
+13. Verify deploys with a JS-executing browser — curl 200 + a CSS grep once
     missed a total client crash.
 14. **Editing `tailwind.config.ts` needs a dev-server RESTART.** New colour
-    keys silently don't compile until then — the class is emitted, resolves
-    to nothing, and the element inherits its parent's colour. It looks like
-    a styling bug, not a build-cache bug. (`text-brand-amber` rendering as
-    body slate cost a diagnostic detour.)
+    keys silently don't compile until then — the class is emitted, resolves to
+    nothing, and the element inherits its parent's colour. Looks like a styling
+    bug, not a build-cache bug.
 15. **Never `npm run build` while `npm run dev` is running on the same
-    `.next`.** The prod build replaces the dev chunks and the running dev
-    server starts serving an unstyled page. Stop the preview first.
-16. A contrast audit that walks ancestor `background-image` bails on
-    *every* element, because `body` has one. Stop the walk at BODY/HTML.
-17. `sed -E 's|a(x|y)b|...|'` — a `|` delimiter collides with alternation
-    ("RE error: parentheses not balanced"). Use `#` as the delimiter. BSD
-    sed also has no `\b`; `bg-white/5\b` silently matches nothing.
+    `.next`.** The prod build replaces the dev chunks and the dev server starts
+    serving an unstyled page. Stop the preview first.
+16. A contrast audit that walks ancestor `background-image` bails on *every*
+    element, because `body` has one. Stop the walk at BODY/HTML and treat the
+    canvas as a known colour.
+17. `sed -E 's|a(x|y)b|…|'` — a `|` delimiter collides with alternation
+    ("RE error: parentheses not balanced"). Use `#`. BSD sed also has no `\b`;
+    `bg-white/5\b` silently matches nothing. For multi-file literal swaps a
+    small Python `str.replace` with a hit-count assertion beats sed.
+18. **The built CSS is at `.next/static/chunks/*.css`, not
+    `.next/static/css/`.** To check whether a class compiled, read that file,
+    strip backslashes (`raw.replace("\\","")`), then search for the plain
+    class text — Tailwind escapes `[`, `]`, `/` and `.` in the selector, so a
+    naive grep for the class name finds nothing even when the rule is there.
+19. **Disabled controls look like contrast failures and aren't.** `.btn-gold`
+    with `disabled:opacity-50` renders washed out; WCAG exempts disabled
+    elements. Enable the control before judging it.
+20. The page has a fade-in entrance animation. A screenshot taken <3s after
+    navigation catches it mid-transition and everything looks washed out.
+    Wait, then shoot.
 
-## 6. Key file map (redesign-relevant)
+## 7. Key file map
 
 ```
-frontend/styles/globals.css            theme core (vars/surfaces/keyframes/print)
-frontend/tailwind.config.ts            tokens (ALREADY pastel-ready, uncommitted)
-frontend/components/home/VerseScene.tsx    hero scene (sunrise rewrite here)
-frontend/components/home/FeatureTiles.tsx  pastel tile tints
-frontend/components/welcome/WelcomeScreen.tsx  backdrop gradient
-frontend/app/(main)/onboarding/certificate/page.tsx  gradient+ink flip
-frontend/public/sw.js                  bump cache v4
-frontend/app/layout.tsx + public/manifest.json  theme colors
-scratchpad brand SVGs pipeline         re-create icon.svg/og.svg → qlmanage → sips
+frontend/styles/globals.css                   theme core (vars/surfaces/keyframes/print)
+frontend/tailwind.config.ts                   tokens — RESTART dev server after editing
+frontend/components/home/VerseScene.tsx       hero scene (sky gradient, chips)
+frontend/components/home/FeatureTiles.tsx     ACCENTS tint map + editorial groups
+frontend/proxy.ts                             /admin gate (replaced middleware.ts)
+frontend/lib/admin-session.ts                 HMAC session, Web Crypto only
+frontend/app/api/admin/session/route.ts       login/logout, sets HttpOnly cookie
+frontend/app/admin/login/page.tsx             admin login form
+frontend/eslint.config.mjs                    flat config (.eslintrc.json deleted)
+frontend/vitest.config.mts                    frontend unit tests
+frontend/public/sw.js                         service worker (v5)
+frontend/app/layout.tsx + public/manifest.json  theme colors — keep in step w/ canvas
+backend/app/dependencies.py                   require_admin: cookie OR X-Admin-Token
+backend/app/db/migrations/010_…sql            drops onboarding comprehension_responses
+.claude/launch.json                           dev-server preview config
 ```
 
-## 7. User preferences (standing)
+## 8. What is NOT done — start here
 
-- Mobile-first is sacred (98% phone users, low-end Android/3G Sierra Leone).
-- Loves: bold, “never seen before” UI; count badges; glowing accents; the
-  lamp/Psalm 119:105 motif; verse carousel (60s + swipe).
-- Wants pastels now (palette above, freedom granted). Religious tone: serene,
-  hopeful, reverent — not candy-shop.
-- Deploy target: personal Vercel + public GitHub. Bible reading in-app was a
-  hit; more in-app library content welcome (licensing permitting).
+**Blocking / needs the user:**
+
+1. **`ADMIN_SECRET_TOKEN` is not set on the Vercel frontend project.** The
+   project currently has *zero* env vars (`vercel --scope
+   team_IhW7v7XpjC4LldSYAYWmPQ43 env ls --project lightpathsda`). Admin is
+   therefore locked out in production — fails closed, so nothing is exposed,
+   but `/admin` is unusable until a long random value is set on **both** the
+   frontend project and the backend. The app's user-facing routes need no env
+   vars (the API resolves same-origin through `frontend/vercel.json` rewrites).
+2. Real AI keys (Anthropic / OpenAI / Pinecone) + the KJV ingest run.
+3. Supabase / Railway production stack. **Note:** production forces
+   `LOCAL_MODE` via `os.environ.setdefault("LOCAL_MODE","true")` in
+   `api/index.py`, so there is no real database yet and **migration 010 has
+   nothing to run against**. The privacy fix that *is* live is that the API no
+   longer writes onboarding reflections at all.
+4. VAPID push delivery; PostHog / Sentry.
+5. `gh auth refresh -s workflow` for CI (workflow files are on disk, excluded
+   via `.git/info/exclude`).
+6. NKJV / rest-of-EGW / Church Manual / Hymnal licensing.
+7. ⚠️ Pastoral review of the app-written 28 Beliefs summaries and the 9
+   New-Believer-Path stages.
+
+**Known cosmetic debt:**
+
+8. **Brand art is still the old pastel-dawn sunrise** — `public/icons/icon-192.png`,
+   `icon-512.png`, `app/icon.png`, `app/apple-icon.png`, `public/og.png`. They
+   clash with the bone/copper palette. Regenerate via the scratchpad
+   SVG → `qlmanage` → `sips` pipeline (gotcha 8). This is the top visible
+   remaining task.
+9. `lib/data/sabbath-quarter.ts` still holds **Q3-2026**; refresh it for the
+   current quarter from the Adventech API.
+
+## 9. User preferences (standing)
+
+- Mobile-first is sacred (98% phone users, low-end Android / 3G Sierra Leone).
+- Loves: bold, "never seen before" UI; count badges; glowing accents; the
+  lamp / Psalm 119:105 motif; verse carousel (60s + swipe).
+- Religious tone: serene, hopeful, reverent — not candy-shop.
+- WCAG 2.2 AA is non-negotiable (global CLAUDE.md). Verify at 375/768/1440,
+  read the screenshots back, minimum two comparison rounds.
+- Deploy target: personal Vercel + public GitHub, **both remotes**.
+- Bible reading in-app was a hit; more in-app library content welcome
+  (licensing permitting).
 - Next likely asks: real AI keys hookup, more EGW texts, push notifications,
-  church finder, mobile-money giving (Flot skill exists).
-```
+  church finder, mobile-money giving (a Flot skill exists).

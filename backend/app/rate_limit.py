@@ -1,12 +1,9 @@
-"""
-app/rate_limit.py — slowapi limiter keyed by device_id.
+"""Rate limits for expensive anonymous endpoints.
 
-Per-device limits (Technical Architecture §15.2). The key is the X-Device-ID
-header so limits are per device, not per IP, for user routes. Unauthenticated
-routes fall back to the client IP.
-
-Configure storage via the standard slowapi env (e.g. a Railway Redis URL);
-defaults to in-memory for local development.
+Quotas are keyed by the peer address, never ``X-Device-ID``. That header is a
+client-generated data-scope identifier and an attacker could mint fresh UUIDs
+to evade a device-keyed bucket. In production configure Redis via
+``RATE_LIMIT_STORAGE_URI`` so limits survive process restarts and scale out.
 """
 
 from __future__ import annotations
@@ -14,9 +11,15 @@ from __future__ import annotations
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
+from app.config import settings
+
 
 def device_key(request) -> str:
-    return request.headers.get("X-Device-ID") or get_remote_address(request)
+    """Return the server-observed peer address for abuse-limit bucketing."""
+    return get_remote_address(request)
 
 
-limiter = Limiter(key_func=device_key)
+limiter = Limiter(
+    key_func=device_key,
+    storage_uri=settings.RATE_LIMIT_STORAGE_URI,
+)

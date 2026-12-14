@@ -1,7 +1,7 @@
 """
 app/api/v1/sabbath_school.py — Sabbath School Preparation Assistant.
 
-  POST /sabbath-school/generate   device-scoped, rate limit 10/day (§15.2)
+  POST /sabbath-school/generate   device-scoped, rate limit 10/day per peer IP (§15.2)
 
 Generates the 6-section lesson package (PRD §5.4.2) via the RAG pipeline in
 mode "sabbath_school" (production) or the offline composer (LOCAL_MODE).

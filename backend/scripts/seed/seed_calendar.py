@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from app.data.calendar_2026 import EVENT_YEAR, EVENTS  # noqa: E402
 
 try:
-    from supabase import create_client, Client
+    from supabase import Client, create_client
 except ImportError:  # pragma: no cover
     sys.exit("Missing dependency 'supabase'. Run: pip install -r requirements.txt")
 

@@ -1,9 +1,10 @@
 """
 app/main.py — FastAPI application entrypoint (Technical Architecture §6.1).
 
-No auth middleware. CORS allows the configured origins with credentials
-disabled (no cookies). device_id is extracted from the X-Device-ID header by
-the get_device_id dependency on the routes that need it.
+No user auth middleware. CORS allows the configured origins; the only cookie
+is a short-lived, HttpOnly admin session used on protected admin requests.
+device_id is extracted from the X-Device-ID header by the get_device_id
+dependency on the routes that need it.
 """
 
 from __future__ import annotations
@@ -25,12 +26,12 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
-# In LOCAL_MODE allow any localhost origin (dev runs on whatever port is free).
-# In production, the explicit ALLOWED_ORIGINS allowlist is enforced.
+# Cookies are only accepted from explicitly configured origins. This keeps the
+# local frontend usable on :3000 and supports the same-origin production proxy.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if settings.LOCAL_MODE else settings.ALLOWED_ORIGINS,
-    allow_credentials=False,  # No cookies
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )

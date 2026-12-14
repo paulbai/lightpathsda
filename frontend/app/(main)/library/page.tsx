@@ -48,7 +48,7 @@ function Group({
       >
         <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-amber shadow-soft">
           <Icon name={icon} size={24} />
-          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#43300F]">
+          <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#19272D]">
             {badge}
           </span>
         </span>
@@ -85,7 +85,7 @@ export default function LibraryPage() {
         <div className="flex items-center gap-4">
           <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gold/20 text-brand-amber shadow-soft">
             <Icon name="bible" size={24} />
-            <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#43300F]">
+            <span className="absolute -right-2 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[10px] font-bold tabular-nums text-[#19272D]">
               66
             </span>
           </span>

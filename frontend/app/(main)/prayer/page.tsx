@@ -75,22 +75,28 @@ export default function PrayerPage() {
             e.preventDefault();
             add();
           }}
-          className="flex items-end gap-2"
+          className="space-y-2"
         >
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Add a prayer request…"
-            className="min-w-0 flex-1 rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
-          />
-          <button
-            type="submit"
-            disabled={!draft.trim()}
-            aria-label="Add prayer"
-            className="btn-gold flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl disabled:opacity-50"
-          >
-            <Icon name="prayer" size={20} />
-          </button>
+          <label htmlFor="prayer-request" className="block text-sm font-medium text-brand-navy">
+            Prayer request
+          </label>
+          <div className="flex items-end gap-2">
+            <input
+              id="prayer-request"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Share what is on your heart…"
+              className="min-w-0 flex-1 rounded-2xl field-surface px-4 py-3 text-brand-navy shadow-soft-inset outline-none placeholder:text-muted focus:ring-2 focus:ring-brand-gold/50"
+            />
+            <button
+              type="submit"
+              disabled={!draft.trim()}
+              aria-label="Add prayer"
+              className="btn-gold flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl disabled:opacity-50"
+            >
+              <Icon name="prayer" size={20} />
+            </button>
+          </div>
         </form>
       </GlassCard>
 

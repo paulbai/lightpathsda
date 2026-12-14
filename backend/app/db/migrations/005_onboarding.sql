@@ -7,8 +7,8 @@
 --     no device_id). SERIAL integer PK — stages are a fixed, ordered set.
 --   * onboarding_progress: per-device progress through the stages.
 --     device_id -> devices ON DELETE CASCADE. UNIQUE(device_id, stage_id).
---     comprehension_responses (JSONB) stores the non-graded reflective
---     check answers from each stage. Every read MUST filter by device_id.
+--     Reflective answers are deliberately local-only and are never persisted.
+--     Every progress read MUST filter by device_id.
 -- ============================================================================
 
 CREATE TABLE public.onboarding_stages (
@@ -27,7 +27,6 @@ CREATE TABLE public.onboarding_progress (
     stage_id                INTEGER NOT NULL REFERENCES public.onboarding_stages(id),
     status                  TEXT NOT NULL DEFAULT 'not_started'
                             CHECK (status IN ('not_started','in_progress','completed')),
-    comprehension_responses JSONB,
     completed_at            TIMESTAMPTZ,
     created_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at              TIMESTAMPTZ NOT NULL DEFAULT NOW(),

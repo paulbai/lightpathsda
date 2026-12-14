@@ -1,7 +1,8 @@
 // lib/onboarding.ts — New Believer Path progress (device-first).
 //
-// Progress lives in localStorage (source of truth for the UI, works offline)
-// and is mirrored to the backend best-effort so it also exists server-side.
+// Progress lives in localStorage (source of truth for the UI, works offline).
+// Completion status is mirrored to the backend best-effort; written reflections
+// are deliberately kept on the device.
 import { apiFetch } from "@/lib/api/client";
 import { STAGE_CONTENT } from "@/lib/data/onboarding-content";
 
@@ -35,13 +36,12 @@ export function saveStage(
   } catch {
     /* storage blocked */
   }
-  // Mirror to the backend; the UI never waits on this.
+  // Mirror status only; the UI never sends free-text reflections off-device.
   void apiFetch("/api/v1/onboarding/progress", {
     method: "POST",
     body: JSON.stringify({
       stage_id: stageId,
       status,
-      comprehension_responses: responses ?? null,
     }),
   }).catch(() => {});
   return map;

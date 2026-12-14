@@ -65,6 +65,7 @@ function SectionCard({
       </div>
       {editing ? (
         <textarea
+          aria-label={`Edit ${section.heading} section`}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           rows={Math.min(14, Math.max(4, draft.split("\n").length + 1))}

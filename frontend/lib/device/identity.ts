@@ -4,7 +4,6 @@
 // that would have depended on Supabase Auth depends on this module instead.
 // Identity is a client-generated device_id (UUID v4) in localStorage; there is
 // no account, password, or session.
-import { v4 as uuidv4 } from "uuid";
 
 const DEVICE_ID_KEY = "lp_device_id";
 const DISPLAY_NAME_KEY = "lp_display_name";
@@ -18,7 +17,7 @@ export function getDeviceId(): string | null {
 export function initDeviceId(): string {
   const existing = getDeviceId();
   if (existing) return existing;
-  const newId = uuidv4();
+  const newId = crypto.randomUUID();
   localStorage.setItem(DEVICE_ID_KEY, newId);
   return newId;
 }
